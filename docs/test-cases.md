@@ -31,7 +31,7 @@ The following scenarios do not have active automated tests yet.
 
 ## Planned API Tests
 
-`tests/api/` and `api/` currently contain placeholders.
+`api/accounts.py` supports TC-42’s balance and transaction checks. Standalone API tests are planned in `tests/api/`.
 
 | ID | Scenario | Priority | Expected result |
 | --- | --- | --- | --- |

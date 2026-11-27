@@ -1,7 +1,10 @@
-import json
-from pathlib import Path
-
 from playwright.sync_api import Page, expect
+
+from fixtures.customer import Credentials
+from pages.account_services import AccountServicesMenu
+from pages.accounts_overview import AccountsOverviewPage
+from pages.login import LoginPage
+from pages.routes import page_url
 
 
 # Terminal colors. RESET returns the text to its normal appearance.
@@ -12,11 +15,11 @@ GREEN = "\033[1;32m"
 RESET = "\033[0m"
 
 
-def test_tc39_valid_login(page: Page) -> None:
+def test_tc39_valid_login(page: Page, credentials: Credentials, base_url: str) -> None:
     """Log in with the saved credentials and verify account access."""
-    credentials_path = Path(__file__).resolve().parents[2] / "data" / "active_user.json"
-    with credentials_path.open(encoding="utf-8") as file:
-        credentials = json.load(file)
+    login = LoginPage(page)
+    overview = AccountsOverviewPage(page)
+    menu = AccountServicesMenu(page)
 
     print(f"\n{BLUE}=================================================={RESET}")
     print(f"{BLUE}              ◆ TC-39: VALID LOGIN{RESET}")
@@ -24,34 +27,34 @@ def test_tc39_valid_login(page: Page) -> None:
 
     print(f"\n{CYAN}› [1] Open the login page{RESET}")
     print(f"{DIM}    ↳ Expected: ParaBank login page is visible.{RESET}")
-    page.goto("https://parabank.parasoft.com/parabank/index.htm")
-    expect(page.get_by_role("img", name="ParaBank")).to_be_visible()
+    login.open()
+    expect(login.logo).to_be_visible()
 
     print(f"\n{CYAN}› [2] Enter the saved username{RESET}")
     print(f"{DIM}    ↳ Expected: Username appears in the field.{RESET}")
-    page.locator('input[name="username"]').fill(credentials["username"])
+    login.username.fill(credentials.username)
 
     print(f"\n{CYAN}› [3] Enter the saved password{RESET}")
     print(f"{DIM}    ↳ Expected: Password is entered and masked.{RESET}")
-    page.locator('input[name="password"]').fill(credentials["password"])
+    login.password.fill(credentials.password)
 
     print(f"\n{CYAN}› [4] Click Log In{RESET}")
     print(f"{DIM}    ↳ Expected: Login request is submitted.{RESET}")
-    page.get_by_role("button", name="Log In").click()
+    login.submit()
 
     print(f"\n{CYAN}› [5] Check authentication{RESET}")
     print(f"{DIM}    ↳ Expected: Account area and Log Out are visible.{RESET}")
-    expect(page.get_by_role("link", name="Log Out", exact=True)).to_be_visible()
-    expect(page.locator("#loginPanel")).to_be_hidden()
+    expect(menu.logout).to_be_visible()
+    expect(login.panel).to_be_hidden()
 
     print(f"\n{CYAN}› [6] Check for login errors{RESET}")
     print(f"{DIM}    ↳ Expected: No login error is displayed.{RESET}")
-    expect(page.locator("#rightPanel .error")).to_be_hidden()
+    expect(login.error_message).to_be_hidden()
 
     print(f"\n{CYAN}› [7] Check Accounts Overview{RESET}")
     print(f"{DIM}    ↳ Expected: Customer accounts and balances are visible.{RESET}")
-    expect(page).to_have_url("https://parabank.parasoft.com/parabank/overview.htm")
-    expect(page.locator("#accountTable")).to_be_visible()
+    expect(page).to_have_url(page_url(base_url, overview.path))
+    expect(overview.table).to_be_visible()
 
     # Manual reminder: this test currently uses one saved credential combination.
     print(f"\n{CYAN}↻ [8] Repeat with other valid accounts (manual){RESET}")
