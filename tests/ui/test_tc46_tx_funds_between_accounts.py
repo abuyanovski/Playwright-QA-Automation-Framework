@@ -48,7 +48,7 @@ def test_tc46_tx_funds_between_accounts(page: Page, credentials: Credentials) ->
 
     print(f"\n{CYAN}› [1] Navigate to Accounts Overview{RESET}")
     print(f"{DIM}    ↳ Expected: Both the source and destination accounts are displayed.{RESET}")
-    menu.overview.click()
+    menu.go_to_overview()
     expect(overview.heading).to_be_visible()
     # Exclude the total row and wait for two account numbers to load.
     expect(overview.account_link_at(0)).to_have_text(re.compile(r"^\d+$"))
@@ -82,27 +82,27 @@ def test_tc46_tx_funds_between_accounts(page: Page, credentials: Credentials) ->
 
     print(f"\n{CYAN}› [3] Click Transfer Funds from the account services menu{RESET}")
     print(f"{DIM}    ↳ Expected: The Transfer Funds page is displayed.{RESET}")
-    menu.transfer.click()
+    menu.go_to_transfer()
     expect(transfer.heading).to_be_visible()
 
     print(f"\n{CYAN}› [4] Enter a valid transfer amount{RESET}")
     print(f"{DIM}    ↳ Expected: ${amount_text} is entered successfully.{RESET}")
-    transfer.amount.fill(amount_text)
+    transfer.enter_amount(amount_text)
     expect(transfer.amount).to_have_value(amount_text)
 
     print(f"\n{CYAN}› [5] Select the source account in the From dropdown{RESET}")
     print(f"{DIM}    ↳ Expected: Source account {source_account} is selected.{RESET}")
-    transfer.source.select_option(value=source_account)
+    transfer.choose_source(source_account)
     expect(transfer.source).to_have_value(source_account)
 
     print(f"\n{CYAN}› [6] Select the destination account in the To dropdown{RESET}")
     print(f"{DIM}    ↳ Expected: Destination account {destination_account} is selected.{RESET}")
-    transfer.destination.select_option(value=destination_account)
+    transfer.choose_destination(destination_account)
     expect(transfer.destination).to_have_value(destination_account)
 
     print(f"\n{CYAN}› [7] Click Transfer{RESET}")
     print(f"{DIM}    ↳ Expected: The transfer request is submitted.{RESET}")
-    transfer.submit.click()
+    transfer.submit()
 
     print(f"\n{CYAN}› [8] Verify the transfer confirmation{RESET}")
     print(f"{DIM}    ↳ Expected: Success confirms the amount and both account numbers.{RESET}")
@@ -114,7 +114,7 @@ def test_tc46_tx_funds_between_accounts(page: Page, credentials: Credentials) ->
 
     print(f"\n{CYAN}› [9] Return to Accounts Overview{RESET}")
     print(f"{DIM}    ↳ Expected: Both accounts are displayed with updated balances.{RESET}")
-    menu.overview.click()
+    menu.go_to_overview()
     expect(overview.heading).to_be_visible()
     expect(overview.row_for(source_account)).to_be_visible()
     expect(overview.row_for(destination_account)).to_be_visible()

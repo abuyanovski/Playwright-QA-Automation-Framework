@@ -19,7 +19,7 @@ The six test functions use Playwright page objects and pytest-playwright’s `pa
 
 ## Page Objects and Configuration
 
-- `pages/` contains the login, registration, overview, account details, open account, transfer, and Bill Pay objects. Each owns its controls and actions. The account services menu holds the links shared across screens.
+- `pages/` contains the login, registration, overview, account details, open account, transfer, and Bill Pay objects. Each owns its controls and actions, and tests call its methods for every click, fill, and selection. The account services menu holds the links shared across screens.
 - `pytest.ini` sets the ParaBank base URL. Pass `--base-url` with a trailing slash to target another deployment. Page URL assertions check the configured site and path and accept ParaBank’s optional session suffix.
 - `data/customer.py` holds synthetic customer details and generates credentials. `fixtures/customer.py` uses `api/customers.py` and `api/accounts.py` to register a customer for each test and, for TC-46, open a second account. Account and transaction IDs come from the running application. TC-46 uses the account number to find each balance after a transfer.
 - TC-42 uses `api/accounts.py` to read the source balance and transaction IDs through the authenticated browser session while the payment form stays open.

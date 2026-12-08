@@ -31,7 +31,7 @@ def test_tc44_new_user_account_creation(page: Page, base_url: str) -> None:
 
     print(f"\n{CYAN}› [2] Click Register{RESET}")
     print(f"{DIM}    ↳ Expected: Customer Registration is displayed.{RESET}")
-    login.register.click()
+    login.open_registration()
 
     expect(page).to_have_url(page_url(base_url, registration.path))
 
@@ -45,19 +45,19 @@ def test_tc44_new_user_account_creation(page: Page, base_url: str) -> None:
     print(f"\n{CYAN}› [4] Enter a unique username{RESET}")
     print(f"{DIM}    ↳ Expected: Username appears in the field.{RESET}")
     print(f"{DIM}    ↳ Username: {credentials.username}{RESET}")
-    registration.username.fill(credentials.username)
+    registration.enter_username(credentials.username)
 
     print(f"\n{CYAN}› [5] Enter the password{RESET}")
     print(f"{DIM}    ↳ Expected: Password is entered and masked.{RESET}")
-    registration.password.fill(credentials.password)
+    registration.enter_password(credentials.password)
 
     print(f"\n{CYAN}› [6] Confirm the password{RESET}")
     print(f"{DIM}    ↳ Expected: Both password fields match.{RESET}")
-    registration.confirm_password.fill(credentials.password)
+    registration.repeat_password(credentials.password)
 
     print(f"\n{CYAN}› [7] Submit registration{RESET}")
     print(f"{DIM}    ↳ Expected: Registration request is submitted.{RESET}")
-    registration.register.click()
+    registration.submit()
 
     print(f"\n{CYAN}› [8] Check the registration confirmation{RESET}")
     print(f"{DIM}    ↳ Expected: Account creation is confirmed.{RESET}")

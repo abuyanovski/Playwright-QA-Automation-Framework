@@ -13,7 +13,7 @@ class RegistrationPage:
         self.username = self.panel.locator('[name="customer.username"]')
         self.password = self.panel.locator('[name="customer.password"]')
         self.confirm_password = self.panel.locator('[name="repeatedPassword"]')
-        self.register = self.panel.get_by_role("button", name="Register", exact=True)
+        self.register_button = self.panel.get_by_role("button", name="Register", exact=True)
 
     def fill_customer_details(self, customer: Customer) -> None:
         """Fill the profile fields. TC-44 enters the username and passwords as separate steps."""
@@ -29,3 +29,15 @@ class RegistrationPage:
         }
         for name, value in fields.items():
             self.panel.locator(f'[name="customer.{name}"]').fill(value)
+
+    def enter_username(self, username: str) -> None:
+        self.username.fill(username)
+
+    def enter_password(self, password: str) -> None:
+        self.password.fill(password)
+
+    def repeat_password(self, password: str) -> None:
+        self.confirm_password.fill(password)
+
+    def submit(self) -> None:
+        self.register_button.click()
