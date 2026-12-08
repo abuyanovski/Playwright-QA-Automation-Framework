@@ -4,7 +4,7 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from api.accounts import read_account_state
-from fixtures.customer import Contact, Credentials
+from data.customer import Contact, Credentials
 from pages.account_services import AccountServicesMenu
 from pages.bill_pay import BillPayPage
 from pages.login import LoginPage
@@ -33,8 +33,7 @@ def test_tc42_val_billpay_invalid_amount(
 ) -> None:
     """Reject invalid bill payments without changing the source account.
 
-    Requires valid saved credentials and an existing account. Run TC-44 if the
-    saved credentials are rejected. Run sequentially without other account changes.
+    Each case registers its own customer, so no other test changes this account.
     """
     login = LoginPage(page)
     menu = AccountServicesMenu(page)
@@ -50,8 +49,7 @@ def test_tc42_val_billpay_invalid_amount(
     login.sign_in(credentials)
     expect(
         menu.logout,
-        "TC-42 setup failed: valid saved credentials are required. "
-        "If ParaBank rejects them, run TC-44 to register a fresh customer.",
+        "TC-42 setup failed: the newly registered customer could not log in.",
     ).to_be_visible(timeout=10_000)
     expect(login.panel).to_be_hidden()
 

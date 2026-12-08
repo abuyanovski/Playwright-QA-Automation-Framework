@@ -1,9 +1,10 @@
 import re
 from decimal import Decimal
 
+import pytest
 from playwright.sync_api import Page, expect
 
-from fixtures.customer import Credentials
+from data.customer import Credentials
 from pages.account_details import AccountDetailsPage
 from pages.account_services import AccountServicesMenu
 from pages.accounts_overview import AccountsOverviewPage
@@ -19,11 +20,12 @@ GREEN = "\033[1;32m"
 RESET = "\033[0m"
 
 
+@pytest.mark.usefixtures("second_account")
 def test_tc46_tx_funds_between_accounts(page: Page, credentials: Credentials) -> None:
     """Transfer $25 between two existing accounts and verify balances and activity.
 
-    Requires valid saved credentials and at least two accounts. The first account
-    must have at least $25 available. Run TC-44 and TC-45 to prepare fresh accounts.
+    The second_account fixture gives the new customer a savings account, funded
+    from the first account, so both transfer accounts exist before the test starts.
     """
     login = LoginPage(page)
     menu = AccountServicesMenu(page)
@@ -38,7 +40,7 @@ def test_tc46_tx_funds_between_accounts(page: Page, credentials: Credentials) ->
     print(f"{BLUE}        ◆ TC-46: TRANSFER FUNDS BETWEEN ACCOUNTS{RESET}")
     print(f"{BLUE}=================================================={RESET}")
 
-    print(f"\n{CYAN}› Setup: Log in with the saved credentials{RESET}")
+    print(f"\n{CYAN}› Setup: Log in as the new customer{RESET}")
     print(f"{DIM}    ↳ Expected: Account services and Log Out are visible.{RESET}")
     login.sign_in(credentials)
     expect(menu.logout).to_be_visible()
@@ -52,7 +54,7 @@ def test_tc46_tx_funds_between_accounts(page: Page, credentials: Credentials) ->
     expect(overview.account_link_at(0)).to_have_text(re.compile(r"^\d+$"))
     expect(
         overview.account_link_at(1),
-        "TC-46 requires two accounts. Run TC-45 to open a second account.",
+        "TC-46 requires two accounts; the second_account fixture should have opened one.",
     ).to_have_text(re.compile(r"^\d+$"))
     source_account = overview.account_link_at(0).inner_text().strip()
     destination_account = overview.account_link_at(1).inner_text().strip()

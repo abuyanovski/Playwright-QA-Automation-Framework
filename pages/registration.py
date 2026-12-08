@@ -1,6 +1,6 @@
 from playwright.sync_api import Page
 
-from fixtures.customer import Customer
+from data.customer import Customer
 
 
 class RegistrationPage:

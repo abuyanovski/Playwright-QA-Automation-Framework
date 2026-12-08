@@ -8,9 +8,9 @@ Six UI test functions produce nine pytest cases. All six now use page objects. O
 
 | Test case | File | What it checks |
 | --- | --- | --- |
-| TC-44: Account creation | [test_tc44_new_user_account_creation.py](tests/ui/test_tc44_new_user_account_creation.py) | Registers a unique customer, checks registration confirmation and account navigation, then saves credentials. |
-| TC-39: Valid login | [test_tc39_valid_login.py](tests/ui/test_tc39_valid_login.py) | Reads saved credentials and checks authenticated navigation, no visible login error, the Accounts Overview URL, and the account table. |
-| TC-40: Invalid login | [test_tc40_invalid_login.py](tests/ui/test_tc40_invalid_login.py) | Adds `_invalid` to the saved username and password, submits them, and checks that login is rejected, an error is visible, and account information is hidden. |
+| TC-44: Account creation | [test_tc44_new_user_account_creation.py](tests/ui/test_tc44_new_user_account_creation.py) | Registers a unique customer through the UI and checks registration confirmation and account navigation. |
+| TC-39: Valid login | [test_tc39_valid_login.py](tests/ui/test_tc39_valid_login.py) | Logs in as a newly registered customer and checks authenticated navigation, no visible login error, the Accounts Overview URL, and the account table. |
+| TC-40: Invalid login | [test_tc40_invalid_login.py](tests/ui/test_tc40_invalid_login.py) | Adds `_invalid` to a new customer's username and password, submits them, and checks that login is rejected, an error is visible, and account information is hidden. |
 | TC-42: Invalid bill-payment amounts | [test_tc42_val_billpay_invalid_amount.py](tests/ui/test_tc42_val_billpay_invalid_amount.py) | Automates empty, zero, negative, and nonnumeric amounts; checks rejection, feedback, unchanged balance and transaction history, and editable input. |
 | TC-45: Open savings account | [test_tc45_open_new_savings.py](tests/ui/test_tc45_open_new_savings.py) | Opens a savings account using an existing funding account and checks confirmation, a different account number, and SAVINGS account details. |
 | TC-46: Transfer funds | [test_tc46_tx_funds_between_accounts.py](tests/ui/test_tc46_tx_funds_between_accounts.py) | Transfers $25, checks confirmation and exact changes to both balances, and verifies one new source-account debit. |
@@ -53,16 +53,17 @@ That workflow completed setup and ran the three tests available at the time. Its
 .github/
     workflows/
         playwright-tests.yml           GitHub Actions UI test workflow
-api/accounts.py                         Authenticated reads for the Bill Pay checks
-data/
-    active_user.json                    Saved demo credentials
+api/
+    accounts.py                         Account reads and account opening
+    customers.py                        Customer registration over HTTP
+data/customer.py                        Synthetic customer data and generated credentials
 docs/
     README.md                          Documentation index
     test-cases.md                      Current and planned coverage
     test-strategy.md                    Current approach and future scope
     validation-2026-11-16.md            Recorded local execution and defects
     defect-report-example.md            Illustrative report template
-fixtures/customer.py                    Synthetic customer data and credential storage
+fixtures/customer.py                    Per-test customer and second-account fixtures
 pages/                                  Page objects, account menu, and URL matching
 tests/
     ui/
@@ -77,7 +78,7 @@ tests/
     integration/.gitkeep                Future integration tests
 utils/.gitkeep                          Future shared helpers
 AGENTS.md                               Project writing guidelines
-conftest.py                             Credential fixture and file option
+conftest.py                             Loads the fixtures plugin
 pytest.ini                              Discovery, markers, browser defaults
 requirements.txt                        Active dependency pins
 LICENSE                                 CC0 1.0 Universal
@@ -107,37 +108,14 @@ Choose the intended Python installation before creating the virtual environment.
 
 ## Running the Tests
 
-Run registration successfully from the repository root before the remaining tests to create fresh `data/active_user.json` credentials:
+Each test registers its own customer, so any file runs alone and in any order. From the repository root:
 
 ```powershell
-# TC-44: register and save credentials, headlessly
-.\.venv\Scripts\python.exe -m pytest -s `
-    tests/ui/test_tc44_new_user_account_creation.py `
-    -o "addopts=-v --tb=short"
-
-if ($LASTEXITCODE -ne 0) { throw "Registration failed; resolve setup before continuing." }
-
-# Eight dependent cases, including all four TC-42 variations
-.\.venv\Scripts\python.exe -m pytest -s `
-    tests/ui/test_tc39_valid_login.py `
-    tests/ui/test_tc45_open_new_savings.py `
-    tests/ui/test_tc46_tx_funds_between_accounts.py `
-    tests/ui/test_tc42_val_billpay_invalid_amount.py `
-    tests/ui/test_tc40_invalid_login.py `
-    -o "addopts=-v --tb=short"
+# All nine cases, headless and without the local action delay
+.\.venv\Scripts\python.exe -m pytest -s -o "addopts=-v --tb=short"
 ```
 
-TC-45 prepares the second account for TC-46. The first account must have at least $25 available. Run sequentially without other changes to the same accounts. The account-changing positive scenarios run before TC-42; pytest may group TC-42's parameterized cases around other independent tests.
-
-After preparing valid credentials, run TC-42 on its own with:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -s `
-    tests/ui/test_tc42_val_billpay_invalid_amount.py `
-    -o "addopts=-v --tb=short"
-```
-
-A plain `pytest` run discovers nine cases but does not establish registration or account-creation prerequisites. Use the ordered commands above for full verification. They do not stop at the first dependent-test failure.
+To run one file, add its path after `-s`, for example `tests/ui/test_tc42_val_billpay_invalid_amount.py`.
 
 To inspect discovery without opening browsers:
 
@@ -149,11 +127,6 @@ If an existing PyCharm run configuration points to an old filename, recreate it 
 
 [pytest.ini](pytest.ini) defaults to verbose output, short tracebacks, a visible browser, and a 500 ms action delay (`--headed --slowmo 500`). The `base_url` setting selects the public ParaBank demo for UI and API requests. To use another deployment, pass its application root with a trailing slash, for example `--base-url http://localhost:8080/parabank/`.
 
-```powershell
-# Headless execution without the default action delay
-.\.venv\Scripts\python.exe -m pytest -s tests/ui/test_tc39_valid_login.py -o "addopts=-v --tb=short"
-```
-
 The `ui`, `api`, `integration`, `smoke`, and `regression` markers are registered for future use. No active test has a marker yet; select tests by path.
 
 ## Continuous Integration
@@ -162,11 +135,10 @@ The [Playwright Tests workflow](.github/workflows/playwright-tests.yml) runs on 
 
 - Uses Ubuntu and Python 3.12.
 - Installs the pinned Python dependencies, Chromium, and its system dependencies.
-- Runs TC-44 in a separate prerequisite step to create fresh credentials.
-- If registration passes, runs TC-39, TC-45, TC-46, TC-42, and TC-40, with savings creation before the transfer. TC-42 contributes four cases; pytest may interleave independent tests with those variations.
-- Runs Chromium headlessly, removes the local action delay, and displays printed steps. The dependent step continues after failures and returns a failing status if any case fails.
+- Runs all nine cases in one step. Each test registers its own customer, so no case depends on another.
+- Runs Chromium headlessly, removes the local action delay, and displays printed steps. The run continues after failures and returns a failing status if any case fails.
 
-Results are available in the **Register a fresh customer** and **Run login and account-service tests** logs. If registration fails, the dependent step does not run. If TC-45 fails, TC-46 may report a missing second account; distinguish that setup consequence from a transfer defect. The local TC-42 failures and historical TC-40 result are documented above; read each CI run for its own result.
+Results are in the **Run UI tests** log. If a customer fixture fails, pytest reports a setup error instead of a test failure, which separates registration or demo problems from application defects. The local TC-42 failures and historical TC-40 result are documented above; read each CI run for its own result.
 
 ## Console Output
 
@@ -175,22 +147,22 @@ Use `-s` to show the printed steps. All six test functions follow the style save
 - Blue `◆` title banner with the test-case ID.
 - Cyan `› [number]` step labels with space between steps.
 - Dim, indented `↳ Expected:` descriptions.
-- Green `✓ PASS` after the checks and any required save complete.
+- Green `✓ PASS` after the checks complete.
 - `↻` marks a manual repeat reminder.
 
 The formatting uses simple color constants and `print()` statements. Expected-result text describes the intended outcome; Playwright assertions enforce the implemented checks.
 
-## Saved Test Data
+## Test Data
 
-TC-44 creates a unique username with `uuid` and writes `username` and `password` to `data/active_user.json` after its assertions pass. The other tests read those values. TC-40 derives an incorrect combination without changing the JSON.
+The `credentials` fixture in [fixtures/customer.py](fixtures/customer.py) registers a new customer for each test that needs one. It submits ParaBank's registration form over HTTP in a request session separate from the browser, so each test still starts signed out. ParaBank opens one account for each new customer.
 
-Registration and the credential fixture use the same project-relative default path. For an isolated run, pass `--credentials-file reports/run/active_user.json` to both pytest commands. If the saved account is missing or no longer valid on the shared demo, run TC-44 again successfully, then TC-45 before a transfer test.
+TC-46 also uses the `second_account` fixture, which opens a savings account funded from the first account through ParaBank's account service. TC-44 still registers through the UI because registration is the scenario under test.
 
-Registration prints the username and `Password: [hidden]`. The JSON contains synthetic demo credentials. Its path is in `.gitignore`, but the file is already tracked by Git, so updates can still appear in `git status`. Exclude regenerated credentials from progress commits.
+Usernames come from `uuid` and passwords from `secrets`, so repeated runs do not collide on the shared demo. Nothing is written to disk. TC-44 prints its username and `Password: [hidden]`. TC-40 derives an incorrect combination from its own new customer.
 
 ## Reporting and Documentation
 
-pytest supplies console results. For a TC-42 report and failure evidence after preparing saved credentials:
+pytest supplies console results. For a TC-42 report and failure evidence:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -s tests/ui/test_tc42_val_billpay_invalid_amount.py `
@@ -208,7 +180,6 @@ Generated reports and Playwright artifacts are ignored by Git. The command above
 ## Next Development Steps
 
 - Automate additional invalid combinations and missing-field validation.
-- Give each scenario its own customer and prepare both transfer accounts in a fixture.
 - Add logout, valid bill payments, and further account-service edge cases.
 - Develop API and integration tests in their placeholder directories.
 - Add CI reports and failure-artifact uploads.

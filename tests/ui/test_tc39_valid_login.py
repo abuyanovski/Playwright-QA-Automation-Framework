@@ -1,6 +1,6 @@
 from playwright.sync_api import Page, expect
 
-from fixtures.customer import Credentials
+from data.customer import Credentials
 from pages.account_services import AccountServicesMenu
 from pages.accounts_overview import AccountsOverviewPage
 from pages.login import LoginPage
@@ -16,7 +16,7 @@ RESET = "\033[0m"
 
 
 def test_tc39_valid_login(page: Page, credentials: Credentials, base_url: str) -> None:
-    """Log in with the saved credentials and verify account access."""
+    """Log in as a newly registered customer and verify account access."""
     login = LoginPage(page)
     overview = AccountsOverviewPage(page)
     menu = AccountServicesMenu(page)
@@ -30,11 +30,11 @@ def test_tc39_valid_login(page: Page, credentials: Credentials, base_url: str) -
     login.open()
     expect(login.logo).to_be_visible()
 
-    print(f"\n{CYAN}› [2] Enter the saved username{RESET}")
+    print(f"\n{CYAN}› [2] Enter the customer's username{RESET}")
     print(f"{DIM}    ↳ Expected: Username appears in the field.{RESET}")
     login.username.fill(credentials.username)
 
-    print(f"\n{CYAN}› [3] Enter the saved password{RESET}")
+    print(f"\n{CYAN}› [3] Enter the customer's password{RESET}")
     print(f"{DIM}    ↳ Expected: Password is entered and masked.{RESET}")
     login.password.fill(credentials.password)
 
@@ -56,10 +56,10 @@ def test_tc39_valid_login(page: Page, credentials: Credentials, base_url: str) -
     expect(page).to_have_url(page_url(base_url, overview.path))
     expect(overview.table).to_be_visible()
 
-    # Manual reminder: this test currently uses one saved credential combination.
+    # Manual reminder: this test currently uses one credential combination.
     print(f"\n{CYAN}↻ [8] Repeat with other valid accounts (manual){RESET}")
     print(f"{DIM}    ↳ Expected: Each valid account can log in.{RESET}")
 
     print(f"\n{GREEN}--------------------------------------------------{RESET}")
-    print(f"{GREEN}✓ PASS: Login checks completed for the saved account.{RESET}")
+    print(f"{GREEN}✓ PASS: Login checks completed for the new customer.{RESET}")
     print(f"{GREEN}--------------------------------------------------{RESET}")

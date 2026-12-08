@@ -1,6 +1,6 @@
 from playwright.sync_api import Page, expect
 
-from fixtures.customer import Credentials
+from data.customer import Credentials
 from pages.accounts_overview import AccountsOverviewPage
 from pages.login import LoginPage
 from pages.routes import page_url
@@ -19,7 +19,7 @@ def test_tc40_invalid_login(page: Page, credentials: Credentials, base_url: str)
     login = LoginPage(page)
     overview = AccountsOverviewPage(page)
 
-    # Use incorrect variants of the saved credentials for this negative test.
+    # Use incorrect variants of the new customer's credentials for this negative test.
     invalid_username = f"{credentials.username}_invalid"
     invalid_password = f"{credentials.password}_invalid"
 

@@ -18,8 +18,8 @@ Use this pattern when creating or editing UI tests in this directory.
 - Mark manual repeat reminders with `↻` and the word `manual`; these reminders
   do not count as automated coverage of other data variations.
 - Keep diagnostic output concise and indented. Print passwords as `[hidden]`.
-- For output-only changes, preserve browser actions, assertions, test data, and
-  credential-file writes. Avoid extra dependencies or logging frameworks just
+- For output-only changes, preserve browser actions, assertions, and test data.
+  Avoid extra dependencies or logging frameworks just
   to format the output.
 
 Use `-s` with pytest in the terminal to display the printed steps.

@@ -1,8 +1,6 @@
-from pathlib import Path
-
 from playwright.sync_api import Page, expect
 
-from fixtures.customer import Customer, new_credentials, save_credentials
+from data.customer import Customer, new_credentials
 from pages.account_services import AccountServicesMenu
 from pages.login import LoginPage
 from pages.registration import RegistrationPage
@@ -17,10 +15,8 @@ GREEN = "\033[1;32m"
 RESET = "\033[0m"
 
 
-def test_tc44_new_user_account_creation(
-    page: Page, base_url: str, credentials_file: Path
-) -> None:
-    """Register a customer, verify success and login, then save the credentials."""
+def test_tc44_new_user_account_creation(page: Page, base_url: str) -> None:
+    """Register a customer through the UI and verify confirmation and account navigation."""
     login = LoginPage(page)
     registration = RegistrationPage(page)
     menu = AccountServicesMenu(page)
@@ -85,12 +81,9 @@ def test_tc44_new_user_account_creation(
         "Accounts Overview"
     )
 
-    # Replace the credentials for future login tests only after both checks pass.
-    save_credentials(credentials, credentials_file)
-
     print(f"\n{GREEN}--------------------------------------------------{RESET}")
-    print(f"{GREEN}✓ PASS: Account created and credentials saved.{RESET}")
+    print(f"{GREEN}✓ PASS: Account created and account navigation verified.{RESET}")
     print(f"{GREEN}--------------------------------------------------{RESET}")
     print(f"{DIM}    ↳ Username: {credentials.username}{RESET}")
-    # The password is saved in the credentials file but kept out of console output.
+    # Keep the generated password out of console output.
     print(f"{DIM}    ↳ Password: [hidden]{RESET}")

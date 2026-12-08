@@ -6,9 +6,9 @@ Validate ParaBank registration, login, invalid bill payments, savings-account cr
 
 ## Current Scope
 
-- TC-44 registers a unique customer, checks confirmation and authenticated navigation, and saves credentials.
-- TC-39 uses saved credentials and checks authenticated navigation, the absence of a login error, and the Accounts Overview URL and table.
-- TC-40 submits incorrect variants of the saved credentials and checks for rejected login, a visible error, and hidden account information.
+- TC-44 registers a unique customer through the UI and checks confirmation and authenticated navigation.
+- TC-39 logs in as a newly registered customer and checks authenticated navigation, the absence of a login error, and the Accounts Overview URL and table.
+- TC-40 submits incorrect variants of a new customer's credentials and checks for rejected login, a visible error, and hidden account information.
 - TC-42 checks four invalid payment amounts, validation feedback, unchanged balance and transaction history, and the ability to edit the amount after rejection.
 - TC-45 opens a savings account and checks confirmation, the new account number, and the account type.
 - TC-46 transfers $25, checks both balance changes using Decimal, and verifies one new source-account debit.
@@ -21,7 +21,7 @@ The six test functions use Playwright page objects and pytest-playwright’s `pa
 
 - `pages/` contains the login, registration, overview, account details, open account, transfer, and Bill Pay objects. Each owns its controls and actions. The account services menu holds the links shared across screens.
 - `pytest.ini` sets the ParaBank base URL. Pass `--base-url` with a trailing slash to target another deployment. Page URL assertions check the configured site and path and accept ParaBank’s optional session suffix.
-- `fixtures/customer.py` supplies synthetic customer details and generated credentials. Account and transaction IDs come from the running application. TC-46 uses the account number to find each balance after a transfer.
+- `data/customer.py` holds synthetic customer details and generates credentials. `fixtures/customer.py` uses `api/customers.py` and `api/accounts.py` to register a customer for each test and, for TC-46, open a second account. Account and transaction IDs come from the running application. TC-46 uses the account number to find each balance after a transfer.
 - TC-42 uses `api/accounts.py` to read the source balance and transaction IDs through the authenticated browser session while the payment form stays open.
 
 
@@ -29,21 +29,20 @@ The six test functions use Playwright page objects and pytest-playwright’s `pa
 
 - Additional invalid and missing-credential cases.
 - Logout, valid bill payments, and additional account-service edge cases.
-- Give each scenario a customer fixture and provide two funded accounts for transfers. Switch CI to ordinary discovery once login and transfer each run from a clean checkout without prerequisite tests.
 - Standalone API service checks and cross-layer integration tests.
 - Smoke/regression classification and reporting integrations.
 
 ## Test Data
 
-TC-44 generates a unique username and password, then saves them after registration and navigation checks pass. The credential fixture reads the same file. Both use the project’s `data/active_user.json` by default. To isolate a run, pass the same `--credentials-file reports/run/active_user.json` to registration and each dependent invocation. TC-40 derives its incorrect combination in memory.
+Each test that needs an account requests the `credentials` fixture, which registers a new customer with a unique username and a random password. Registration runs over HTTP in a request session separate from the browser, so the browser starts signed out. TC-46 also requests `second_account`, which opens a savings account funded from the customer's first account. TC-44 registers through the UI because registration is the scenario under test. TC-40 derives its incorrect combination in memory.
 
-Run registration from the repository root before the remaining tests. TC-45 creates the second account required by TC-46, whose first account needs at least $25 available. An account saved in JSON may need regeneration if the public demo's state changes. Run sequentially without concurrent changes to the same accounts. Passwords are hidden in the printed output, and generated credential changes are excluded from commits.
+Nothing is saved between tests, so any test runs alone from a clean checkout and in any order. Passwords are hidden in the printed output.
 
 ## Execution
 
-Use the project's virtual environment and the [README commands](../README.md#running-the-tests). Run TC-44 as a prerequisite, then select TC-39, TC-45, TC-46, TC-42, and TC-40 in that order. Generic discovery does not establish these dependencies. Keep account-changing positive scenarios ahead of TC-42 so an incorrectly processed invalid payment does not affect their starting state. Pytest may interleave independent tests with TC-42's parameterized cases; in the November 16 run, TC-40 ran between the empty and zero cases.
+Use the project's virtual environment and the [README commands](../README.md#running-the-tests). A plain `pytest` run covers all nine cases, and any file runs on its own. Because each case has its own customer, an invalid payment that ParaBank processes in TC-42 cannot change another test's starting balance.
 
-CI uses a separate registration step. If registration fails, the dependent test step does not run. Otherwise, the remaining cases run without fail-fast behavior so each case can report its result. A TC-45 failure may leave TC-46 without its second-account prerequisite; classify that as a setup consequence when reviewing results.
+CI runs all cases in one step without fail-fast behavior, so each case reports its own result. A fixture failure appears as a setup error, which separates registration or demo problems from application defects.
 
 Use `--collect-only` to verify discovery without browser actions and `-s` to display the numbered, colored steps. The output convention is recorded in [tests/ui/AGENTS.md](../tests/ui/AGENTS.md).
 
