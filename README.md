@@ -1,5 +1,11 @@
 # Playwright QA Automation Framework
 
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Playwright 1.62](https://img.shields.io/badge/Playwright-1.62-2EAD33)
+![pytest 9.1](https://img.shields.io/badge/pytest-9.1-0A9EDC?logo=pytest&logoColor=white)
+![GitHub Actions CI](https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?logo=githubactions&logoColor=white)
+[![December 8 CI: 6 passed, 4 known defects](https://img.shields.io/badge/Dec%208%20CI-6%20passed%20%C2%B7%204%20known%20defects-D97706)](#verification-results)
+
 A QA automation portfolio built with Python, Playwright, and pytest against the public ParaBank demo. Coverage includes registration, login, invalid bill-payment amounts, savings-account creation, and transfers.
 
 Six UI test functions produce ten pytest cases, and all six use page objects. In the [latest CI run on December 8, 2026](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884), six cases passed and four failed. The four failures are ParaBank behavior that the tests are written to reject: an invalid login opened a signed-in session, zero and negative bill payments were confirmed, and a `25abc` amount produced a generic server error. [Verification results](#verification-results)
