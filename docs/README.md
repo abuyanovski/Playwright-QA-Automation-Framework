@@ -4,6 +4,7 @@ These documents distinguish six implemented UI test functions from future develo
 
 - [Test strategy](test-strategy.md): current approach, data, execution, and planned scope.
 - [Test cases](test-cases.md): registration, login, invalid bill payments, savings-account creation, and transfers, plus planned scenarios.
+- [Known defects](known-defects.md): ParaBank defects found by the tests, their IDs, and how the expected-failure markers work.
 - [November 16 validation](validation-2026-11-16.md): local execution results and evidence for the two invalid-payment failures.
 - [Defect report example](defect-report-example.md): an illustrative report template, not a verified defect.
 
