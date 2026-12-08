@@ -44,6 +44,8 @@ Use the project's virtual environment and the [README commands](../README.md#run
 
 CI runs all cases in one step without fail-fast behavior, so each case reports its own result. A fixture failure appears as a setup error, which separates registration or demo problems from application defects.
 
+The public demo can answer HTTP 429 (Too Many Requests) when a run sends requests too quickly. `api/rate_limit.py` waits and retries those API requests up to three times, then fails with a message that names the limit, so a rate-limited run is not reported as an application defect. Browser page loads are not retried.
+
 Use `--collect-only` to verify discovery without browser actions and `-s` to display the numbered, colored steps. The output convention is recorded in [tests/ui/AGENTS.md](../tests/ui/AGENTS.md).
 
 Markers are registered in `pytest.ini` but are not applied to the active tests. Select tests by file path.

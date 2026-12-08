@@ -2,6 +2,7 @@ import re
 
 from playwright.sync_api import Locator, Page, expect
 
+from api.accounts import parse_transactions
 from pages.accounts_overview import AccountsOverviewPage
 
 
@@ -30,7 +31,7 @@ class AccountDetailsPage:
         response = activity.value
         assert response.ok, f"Source account activity failed to load: HTTP {response.status}."
         expect(self.account_id).to_have_text(account_id)
-        expect(self.transactions).to_have_count(len(response.json()))
+        expect(self.transactions).to_have_count(len(parse_transactions(response.text())))
 
     def transaction_row(self, href: str) -> Locator:
         """Find a row by its details link, which is unique to each transaction."""

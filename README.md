@@ -37,7 +37,15 @@ See the [dated validation record](docs/validation-2026-11-16.md) for commands, p
 
 ### Known ParaBank Defect
 
-**Historical login observation:** TC-40 failed in the October run below and passed in the November 16 local run. The newer pass does not establish that every invalid-login combination is fixed.
+**Invalid login opened another customer's account:** TC-40 failed in the October 7 and December 8 CI runs and passed in the November 16 local run.
+
+In the [December 8, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47953302896) for the registration fix, TC-40 registered its own customer, then submitted that customer's username and password with `_invalid` appended.
+
+- **Expected:** Incorrect credentials are rejected, a login error appears, and account information stays hidden.
+- **Actual:** ParaBank showed Accounts Overview, Log Out, and balances for a different customer. The welcome name and both account numbers belonged to someone else; the test's customer has a different name and one account.
+- **Failure:** The assertion in [TC-40](tests/ui/test_tc40_invalid_login.py) expected `#loginPanel` to be visible, but the element was missing. The page snapshot in the run log shows the other customer's details; they are not repeated here.
+
+The observation suggests that invalid credentials can open another customer's session on the public demo. The cause is not known from the test results alone.
 
 In the [October 7, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/37704360018), TC-44 registration and TC-39 valid login passed. TC-40 invalid login failed, giving a result of **2 passed, 1 failed**.
 
@@ -45,7 +53,7 @@ In the [October 7, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Aut
 - **Actual:** After submitting a username and password with `_invalid` appended, the page displayed “Welcome Anton Tester,” Accounts Overview, Log Out, and account balances.
 - **Failure:** The assertion in [TC-40](tests/ui/test_tc40_invalid_login.py) expected `#loginPanel` to be visible, but the element was missing.
 
-That workflow completed setup and ran the three tests available at the time. Its failed status reported the observed application behavior. TC-40 continues to enforce rejection of the incorrect credential combination.
+That workflow completed setup and ran the three tests available at the time. Its failed status reported the observed application behavior. All test customers then shared the profile name "Anton Tester", so the welcome message could not show whose account had opened. TC-40 continues to enforce rejection of the incorrect credential combination.
 
 ## Project Structure
 
@@ -56,6 +64,7 @@ That workflow completed setup and ran the three tests available at the time. Its
 api/
     accounts.py                         Account reads and account opening
     customers.py                        Customer registration over HTTP
+    rate_limit.py                       Waits and retries requests refused with HTTP 429
 data/customer.py                        Synthetic customer data and generated credentials
 docs/
     README.md                          Documentation index
@@ -139,6 +148,8 @@ The [Playwright Tests workflow](.github/workflows/playwright-tests.yml) runs on 
 - Runs Chromium headlessly, removes the local action delay, and displays printed steps. The run continues after failures and returns a failing status if any case fails.
 
 Results are in the **Run UI tests** log. If a customer fixture fails, pytest reports a setup error instead of a test failure, which separates registration or demo problems from application defects. The local TC-42 failures and historical TC-40 result are documented above; read each CI run for its own result.
+
+The public demo runs behind Cloudflare and can limit how fast a run sends requests. In the [second December 8, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47953974824), one TC-42 case received HTTP 429 (Too Many Requests) while reading its account, and the next case failed setup with the same status. The API helpers now wait and retry a request refused with HTTP 429, up to three attempts, and use the `Retry-After` header when the demo sends one. If the limit continues, the failure names it. Browser page loads are not retried.
 
 ## Console Output
 
