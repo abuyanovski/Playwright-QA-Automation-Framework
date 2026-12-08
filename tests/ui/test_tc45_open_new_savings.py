@@ -2,7 +2,7 @@ import re
 
 from playwright.sync_api import Page, expect
 
-from fixtures.customer import Credentials
+from data.customer import Credentials
 from pages.account_details import AccountDetailsPage
 from pages.account_services import AccountServicesMenu
 from pages.accounts_overview import AccountsOverviewPage
@@ -19,7 +19,7 @@ RESET = "\033[0m"
 
 
 def test_tc45_open_new_savings(page: Page, credentials: Credentials) -> None:
-    """Open a savings account using saved credentials and verify its details."""
+    """Open a savings account for a newly registered customer and verify its details."""
     login = LoginPage(page)
     menu = AccountServicesMenu(page)
     overview = AccountsOverviewPage(page)
@@ -30,7 +30,7 @@ def test_tc45_open_new_savings(page: Page, credentials: Credentials) -> None:
     print(f"{BLUE}          ◆ TC-45: OPEN NEW SAVINGS ACCOUNT{RESET}")
     print(f"{BLUE}=================================================={RESET}")
 
-    print(f"\n{CYAN}› Setup: Log in with the saved credentials{RESET}")
+    print(f"\n{CYAN}› Setup: Log in as the new customer{RESET}")
     print(f"{DIM}    ↳ Expected: Account services and Log Out are visible.{RESET}")
     login.sign_in(credentials)
     expect(menu.logout).to_be_visible()

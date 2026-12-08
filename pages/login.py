@@ -1,6 +1,6 @@
 from playwright.sync_api import Page, expect
 
-from fixtures.customer import Credentials
+from data.customer import Credentials
 
 
 class LoginPage:

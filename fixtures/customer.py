@@ -1,63 +1,41 @@
-"""Synthetic ParaBank data and the credential file shared by ordered test runs."""
-import json
-from dataclasses import asdict, dataclass, field
-from pathlib import Path
-from secrets import token_hex
-from tempfile import NamedTemporaryFile
-from uuid import uuid4
+"""Per-test ParaBank customers, so every test runs alone and in any order."""
+from collections.abc import Iterator
+
+import pytest
+from playwright.sync_api import APIRequestContext, Playwright
+
+from api.accounts import list_account_ids, open_account
+from api.customers import read_customer_id, register_customer
+from data.customer import Credentials, Customer, new_credentials
 
 
-ACTIVE_USER_FILE = Path(__file__).resolve().parents[1] / "data" / "active_user.json"
+@pytest.fixture
+def customer_api(playwright: Playwright, base_url: str) -> Iterator[APIRequestContext]:
+    """An HTTP session for test setup, kept apart from the browser.
+
+    ParaBank signs a session in as soon as registration succeeds. Keeping that
+    session out of the browser means each test still starts at the login page.
+    """
+    context = playwright.request.new_context(base_url=base_url)
+    yield context
+    context.dispose()
 
 
-@dataclass(frozen=True)
-class Credentials:
-    username: str
-    password: str = field(repr=False)
+@pytest.fixture
+def credentials(customer_api: APIRequestContext) -> Credentials:
+    """Register a new customer for this test. ParaBank opens one account for them."""
+    credentials = new_credentials()
+    register_customer(customer_api, Customer(), credentials)
+    return credentials
 
 
-@dataclass(frozen=True)
-class Contact:
-    street: str = "123 Test Street"
-    city: str = "Seattle"
-    state: str = "WA"
-    zip_code: str = "98101"
-    phone: str = "2065551234"
+@pytest.fixture
+def second_account(customer_api: APIRequestContext, credentials: Credentials) -> str:
+    """Open a savings account funded from the customer's first account.
 
-
-@dataclass(frozen=True)
-class Customer:
-    first_name: str = "Anton"
-    last_name: str = "Tester"
-    ssn: str = "123456789"
-    contact: Contact = Contact()
-
-
-def new_credentials() -> Credentials:
-    return Credentials(username=f"qa{uuid4().hex[:12]}", password=token_hex(8))
-
-
-def read_credentials(path: Path = ACTIVE_USER_FILE) -> Credentials:
-    try:
-        values = json.loads(path.read_text(encoding="utf-8"))
-        username, password = values["username"], values["password"]
-        if not all(isinstance(value, str) and value for value in (username, password)):
-            raise ValueError("Empty or invalid credential fields")
-    except (FileNotFoundError, ValueError, TypeError, KeyError):
-        raise ValueError(
-            f"Missing or invalid demo credentials at {path}. Run TC-44 to register a customer."
-        ) from None
-    return Credentials(username, password)
-
-
-def save_credentials(credentials: Credentials, path: Path = ACTIVE_USER_FILE) -> None:
-    # Replace the old file only after the new JSON has been written successfully.
-    path.parent.mkdir(parents=True, exist_ok=True)
-    stream = NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8")
-    temporary = Path(stream.name)
-    try:
-        with stream:
-            json.dump(asdict(credentials), stream, indent=4)
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
+    Requesting credentials registers the customer first, which also signs in
+    customer_api for the account service calls below.
+    """
+    customer_id = read_customer_id(customer_api)
+    first_account = list_account_ids(customer_api, customer_id)[0]
+    return open_account(customer_api, customer_id, first_account)

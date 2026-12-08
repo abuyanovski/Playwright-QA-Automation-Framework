@@ -2,7 +2,7 @@ import re
 
 from playwright.sync_api import Page, expect
 
-from fixtures.customer import Contact
+from data.customer import Contact
 
 
 class BillPayPage:
