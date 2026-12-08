@@ -1,10 +1,10 @@
 # Playwright QA Automation Framework
 
-![Python 3.12](docs/badges/python.svg)
-![Playwright 1.62](docs/badges/playwright.svg)
-![pytest 9.1](docs/badges/pytest.svg)
-![GitHub Actions CI](docs/badges/github-actions.svg)
-[![December 8 CI: 6 passed, 4 known defects](docs/badges/ci-result.svg)](#verification-results)
+![Python 3.12](https://cdn.jsdelivr.net/gh/abuyanovski/Playwright-QA-Automation-Framework@main/docs/badges/python.svg)
+![Playwright 1.62](https://cdn.jsdelivr.net/gh/abuyanovski/Playwright-QA-Automation-Framework@main/docs/badges/playwright.svg)
+![pytest 9.1](https://cdn.jsdelivr.net/gh/abuyanovski/Playwright-QA-Automation-Framework@main/docs/badges/pytest.svg)
+![GitHub Actions CI](https://cdn.jsdelivr.net/gh/abuyanovski/Playwright-QA-Automation-Framework@main/docs/badges/github-actions.svg)
+[![December 8 CI: 6 passed, 4 known defects](https://cdn.jsdelivr.net/gh/abuyanovski/Playwright-QA-Automation-Framework@main/docs/badges/ci-result.svg)](#verification-results)
 
 A QA automation portfolio built with Python, Playwright, and pytest against the public ParaBank demo. Coverage includes registration, login, invalid bill-payment amounts, savings-account creation, and transfers.
 
