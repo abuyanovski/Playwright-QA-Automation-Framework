@@ -93,7 +93,7 @@ requirements.txt                        Active dependency pins
 LICENSE                                 CC0 1.0 Universal
 ```
 
-Page objects own locators and browser actions. Tests use those objects with pytest-playwright’s `page` fixture and keep their numbered steps and expected outcomes together.
+Page objects own locators and browser actions. Tests use those objects with pytest-playwright’s `page` fixture and keep their numbered steps and expected outcomes together. Every click, fill, and selection goes through a page method such as `login.enter_username()` or `menu.go_to_bill_pay()`; tests use locators directly only in assertions.
 
 ## Setup
 

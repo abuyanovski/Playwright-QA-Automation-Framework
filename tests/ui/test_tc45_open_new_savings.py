@@ -38,7 +38,7 @@ def test_tc45_open_new_savings(page: Page, credentials: Credentials) -> None:
 
     print(f"\n{CYAN}› [1] Navigate to Accounts Overview{RESET}")
     print(f"{DIM}    ↳ Expected: An existing account number and balance are displayed.{RESET}")
-    menu.overview.click()
+    menu.go_to_overview()
     expect(overview.heading).to_be_visible()
     expect(overview.table).to_be_visible()
     # Ignore the total row and wait for an account row to finish loading.
@@ -55,22 +55,22 @@ def test_tc45_open_new_savings(page: Page, credentials: Credentials) -> None:
 
     print(f"\n{CYAN}› [3] Open New Account from the account services menu{RESET}")
     print(f"{DIM}    ↳ Expected: The Open New Account page is displayed.{RESET}")
-    menu.open_account.click()
+    menu.go_to_open_new_account()
     expect(opening.heading).to_be_visible()
 
     print(f"\n{CYAN}› [4] Select SAVINGS as the account type{RESET}")
     print(f"{DIM}    ↳ Expected: SAVINGS is selected as the new account type.{RESET}")
-    opening.account_type.select_option(label="SAVINGS")
+    opening.choose_type("SAVINGS")
     expect(opening.selected_type).to_have_text("SAVINGS")
 
     print(f"\n{CYAN}› [5] Select the existing funding account{RESET}")
     print(f"{DIM}    ↳ Expected: The recorded account is selected as the funding source.{RESET}")
-    opening.funding_account.select_option(label=original_account_number)
+    opening.choose_funding_account(original_account_number)
     expect(opening.funding_account).to_have_value(original_account_number)
 
     print(f"\n{CYAN}› [6] Click Open New Account{RESET}")
     print(f"{DIM}    ↳ Expected: The account-opening request is submitted.{RESET}")
-    opening.submit.click()
+    opening.submit()
 
     print(f"\n{CYAN}› [7] Verify the account creation confirmation{RESET}")
     print(f"{DIM}    ↳ Expected: A message confirms the new account was opened successfully.{RESET}")
@@ -92,7 +92,7 @@ def test_tc45_open_new_savings(page: Page, credentials: Credentials) -> None:
 
     print(f"\n{CYAN}› [9] Click the new account number{RESET}")
     print(f"{DIM}    ↳ Expected: The new account's details page is displayed.{RESET}")
-    new_account_link.click()
+    opening.open_new_account_details()
     expect(details.heading).to_be_visible()
 
     print(f"\n{CYAN}› [10] Verify the new account type and information{RESET}")

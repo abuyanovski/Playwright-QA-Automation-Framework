@@ -34,11 +34,11 @@ def test_tc40_invalid_login(page: Page, credentials: Credentials, base_url: str)
 
     print(f"\n{CYAN}› [2] Enter the incorrect username{RESET}")
     print(f"{DIM}    ↳ Expected: Username appears in the field.{RESET}")
-    login.username.fill(invalid_username)
+    login.enter_username(invalid_username)
 
     print(f"\n{CYAN}› [3] Enter the incorrect password{RESET}")
     print(f"{DIM}    ↳ Expected: Password is entered and masked.{RESET}")
-    login.password.fill(invalid_password)
+    login.enter_password(invalid_password)
 
     print(f"\n{CYAN}› [4] Click Log In{RESET}")
     print(f"{DIM}    ↳ Expected: Login request is submitted.{RESET}")

@@ -71,7 +71,7 @@ def test_tc42_val_billpay_invalid_amount(
 
     print(f"\n{CYAN}› [2] Navigate to Bill Pay{RESET}")
     print(f"{DIM}    ↳ Expected: The Bill Pay page loads successfully.{RESET}")
-    menu.bill_pay.click()
+    menu.go_to_bill_pay()
     expect(bill_pay.heading).to_be_visible()
     expect(bill_pay.form).to_be_visible()
 
@@ -82,8 +82,7 @@ def test_tc42_val_billpay_invalid_amount(
     print(f"\n{CYAN}› [4] Enter valid payee account information{RESET}")
     print(f"{DIM}    ↳ Expected: Both payee account fields contain the same numeric value.{RESET}")
     payee_account = "123456789"
-    bill_pay.payee_account.fill(payee_account)
-    bill_pay.verify_account.fill(payee_account)
+    bill_pay.enter_payee_account(payee_account)
     expect(bill_pay.payee_account).to_have_value(payee_account)
     expect(bill_pay.verify_account).to_have_value(payee_account)
 
@@ -96,12 +95,12 @@ def test_tc42_val_billpay_invalid_amount(
 
     print(f"\n{CYAN}› [6] Enter the payment amount for this variation{RESET}")
     print(f"{DIM}    ↳ Expected: The amount field contains {amount!r}.{RESET}")
-    bill_pay.amount.fill(amount)
+    bill_pay.enter_amount(amount)
     expect(bill_pay.amount).to_have_value(amount)
 
     print(f"\n{CYAN}› [7] Submit the bill payment{RESET}")
     print(f"{DIM}    ↳ Expected: The application validates the payment amount.{RESET}")
-    bill_pay.send_payment.click()
+    bill_pay.submit()
     # Wait for an actual outcome before checking that confirmation is absent.
     expect(bill_pay.outcome, f"No payment or validation outcome appeared for {variation}.").to_have_count(
         1, timeout=35_000
@@ -140,7 +139,7 @@ def test_tc42_val_billpay_invalid_amount(
     expect(page).to_have_url(page_url(base_url, bill_pay.path))
     expect(bill_pay.form).to_be_visible()
     expect(bill_pay.amount).to_be_editable()
-    bill_pay.amount.fill("25.00")
+    bill_pay.enter_amount("25.00")
     expect(bill_pay.amount).to_have_value("25.00")
     # Check correction without sending a valid payment as part of this negative test.
     expect(bill_pay.send_payment).to_be_enabled()

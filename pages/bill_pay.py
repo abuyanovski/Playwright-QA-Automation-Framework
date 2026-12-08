@@ -50,6 +50,11 @@ class BillPayPage:
             field.fill(value)
             expect(field).to_have_value(value)
 
+    def enter_payee_account(self, account_number: str) -> None:
+        """The form asks for the payee account twice, so fill both fields."""
+        self.payee_account.fill(account_number)
+        self.verify_account.fill(account_number)
+
     def select_first_source(self) -> str:
         """Choose the first source account and return its number.
 
@@ -60,3 +65,9 @@ class BillPayPage:
         account_id = option.inner_text().strip()
         self.source.select_option(value=account_id)
         return account_id
+
+    def enter_amount(self, amount: str) -> None:
+        self.amount.fill(amount)
+
+    def submit(self) -> None:
+        self.send_payment.click()

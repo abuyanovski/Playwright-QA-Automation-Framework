@@ -32,11 +32,11 @@ def test_tc39_valid_login(page: Page, credentials: Credentials, base_url: str) -
 
     print(f"\n{CYAN}› [2] Enter the customer's username{RESET}")
     print(f"{DIM}    ↳ Expected: Username appears in the field.{RESET}")
-    login.username.fill(credentials.username)
+    login.enter_username(credentials.username)
 
     print(f"\n{CYAN}› [3] Enter the customer's password{RESET}")
     print(f"{DIM}    ↳ Expected: Password is entered and masked.{RESET}")
-    login.password.fill(credentials.password)
+    login.enter_password(credentials.password)
 
     print(f"\n{CYAN}› [4] Click Log In{RESET}")
     print(f"{DIM}    ↳ Expected: Login request is submitted.{RESET}")
