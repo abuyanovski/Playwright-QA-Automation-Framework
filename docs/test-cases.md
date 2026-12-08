@@ -11,7 +11,7 @@
 | TC-45 | Open a savings account using an existing funding account | Confirmation appears, the new account number differs from the funding account, and its details show SAVINGS. | [Open savings account](../tests/ui/test_tc45_open_new_savings.py) |
 | TC-46 | Transfer $25 between two existing accounts | Confirmation identifies the amount and accounts, balances change by exactly $25, and one new source debit appears. | [Transfer funds](../tests/ui/test_tc46_tx_funds_between_accounts.py) |
 
-Implemented means browser actions and assertions exist, not that every scenario has a verified passing result. Discovery collects ten pytest cases across six functions: five TC-42 variations and one case for each other function. The [November 16 validation](validation-2026-11-16.md) recorded seven passes and two invalid-payment failures before the `25abc` case was added.
+Implemented means browser actions and assertions exist, not that every scenario has a verified passing result. Discovery collects ten pytest cases across six functions: five TC-42 variations and one case for each other function. The [November 16 validation](validation-2026-11-16.md) recorded seven passes and two invalid-payment failures before the `25abc` case was added. TC-40 and the zero, negative, and `25abc` TC-42 cases are marked as expected failures for [known ParaBank defects](known-defects.md).
 
 TC-39, TC-40, TC-42, TC-45, and TC-46 each register their own customer through a fixture. TC-46's fixture also opens a second account funded from the first; the test checks that the first account still has at least $25 available.
 

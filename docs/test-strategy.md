@@ -44,6 +44,8 @@ Use the project's virtual environment and the [README commands](../README.md#run
 
 CI runs all cases in one step without fail-fast behavior, so each case reports its own result. A fixture failure appears as a setup error, which separates registration or demo problems from application defects.
 
+Confirmed ParaBank defects are listed in [known defects](known-defects.md) and marked as expected failures (`xfail`). Each marker matches the failure message of one assertion, so a setup error or any other failure in the same case still fails the run. Strict markers also fail the run if the defect stops occurring. Add `--runxfail` to report the marked cases as normal failures.
+
 The public demo can answer HTTP 429 (Too Many Requests) when a run sends requests too quickly. `api/rate_limit.py` waits and retries those API requests up to three times, then fails with a message that names the limit, so a rate-limited run is not reported as an application defect. Browser page loads are not retried.
 
 Use `--collect-only` to verify discovery without browser actions and `-s` to display the numbered, colored steps. The output convention is recorded in [tests/ui/AGENTS.md](../tests/ui/AGENTS.md).
@@ -52,8 +54,8 @@ Markers are registered in `pytest.ini` but are not applied to the active tests. 
 
 ## Reporting
 
-On December 8, 2026, CI on `main` ran all ten cases on the public demo: six passed and four failed on ParaBank behavior the tests are written to reject. See the [verification results](../README.md#verification-results) for each failure and the earlier November runs.
+On December 8, 2026, CI on `main` ran all ten cases on the public demo: six passed and four failed on ParaBank behavior the tests are written to reject. Those four cases are now marked as expected failures with defect IDs. See the [verification results](../README.md#verification-results) for each run and the earlier November results.
 
-pytest provides console results and optional JUnit XML. Playwright can retain failure traces and screenshots when requested. CI currently provides console logs; automated artifact uploads and Testiny integration remain planned.
+pytest provides console results and JUnit XML. CI writes a JUnit XML report, keeps a Playwright trace and screenshot for each failed case, and uploads both as the `test-results` workflow artifact. Testiny integration remains planned.
 
-Record the affected scenario, reproduction steps, expected and actual results, and supporting evidence when investigating a failure. Keep assertions strict when the application violates the expected behavior. Report application defects separately from test-code errors and setup failures, and do not count discovery as a passing execution. The [README](../README.md) records dated results, including the previously observed TC-40 login defect.
+Record the affected scenario, reproduction steps, expected and actual results, and supporting evidence when investigating a failure. Keep assertions strict when the application violates the expected behavior. When a failure is a confirmed application defect, give it an ID in [known defects](known-defects.md) and mark only its failing assertion as an expected failure; do not loosen the assertion. Report application defects separately from test-code errors and setup failures, and do not count discovery as a passing execution. The [README](../README.md) records dated results.

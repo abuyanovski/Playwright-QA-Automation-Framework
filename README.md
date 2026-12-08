@@ -8,7 +8,7 @@
 
 A QA automation portfolio built with Python, Playwright, and pytest against the public ParaBank demo. Coverage includes registration, login, invalid bill-payment amounts, savings-account creation, and transfers.
 
-Six UI test functions produce ten pytest cases, and all six use page objects. In the [latest CI run on December 8, 2026](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884), six cases passed and four failed. The four failures are ParaBank behavior that the tests are written to reject: an invalid login opened a signed-in session, zero and negative bill payments were confirmed, and a `25abc` amount produced a generic server error. [Verification results](#verification-results)
+Six UI test functions produce ten pytest cases, and all six use page objects. In the [December 8, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884), six cases passed and four failed. The four failures are ParaBank behavior that the tests are written to reject: an invalid login opened a signed-in session, zero and negative bill payments were confirmed, and a `25abc` amount produced a generic server error. These are now recorded as [known defects](docs/known-defects.md) and marked as expected failures (`xfail`), so CI fails only on new problems. [Verification results](#verification-results)
 
 ## AI Transparency
 
@@ -35,14 +35,21 @@ TC-42 uses authenticated API reads to compare balances and transaction IDs witho
 
 ## Verification Results
 
+**December 8, 2026 · Known-defect markers.** The four failing cases now have `xfail` markers that name their [defect IDs](docs/known-defects.md). Each marker matches the failure message of one assertion, so any other failure still fails the run. A local headless run on Windows (Python 3.14.10) produced **6 passed, 3 xfailed, 1 xpassed**:
+
+- **Expected failures:** the zero, negative, and `25abc` TC-42 cases still failed on their known defects.
+- **TC-40 passed** as an unexpected pass (`XPASS`): ParaBank rejected the incorrect credentials, as it did on November 16. Its marker is not strict, so this does not fail the run.
+
+A second local run with the markers off (`--runxfail`) reported the three TC-42 cases as failures, each with a saved trace and screenshot. This time the zero and negative payments each created a transaction, and the negative payment raised the balance from $515.50 to $540.50.
+
 **December 8, 2026 · Per-test customers and stricter checks.** Each test now registers its own customer. The [CI run for the latest `main`](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884) collected ten cases and produced **6 passed, 4 failed**:
 
 - **Passed:** TC-39, TC-44, TC-45, TC-46, and the empty and nonnumeric TC-42 cases.
-- **TC-40 failed:** after incorrect credentials were submitted, no login error appeared and the page showed a signed-in customer. See [Known ParaBank Defect](#known-parabank-defect).
+- **TC-40 failed:** after incorrect credentials were submitted, no login error appeared and the page showed a signed-in customer. See [Known ParaBank Defects](#known-parabank-defects).
 - **TC-42 zero and negative failed:** ParaBank showed a payment confirmation for `0.00` and `-25.00`. In this run the balance stayed at $515.50 and no transaction was recorded. On November 16, the same amounts created transactions, and the negative payment raised the balance.
 - **TC-42 `25abc` failed:** ParaBank did not process the payment, but it showed "An internal error has occurred and has been logged." instead of amount feedback.
 
-The same four cases failed in all five full-suite CI runs that day once the registration fixes and stricter assertions were combined. The assertions stay strict, so CI reports a failing status until ParaBank changes this behavior.
+The same four cases failed in all five full-suite CI runs that day once the registration fixes and stricter assertions were combined. The assertions stay strict; the `xfail` markers added afterward change how CI reports these four failures, not what the tests check.
 
 **November 27, 2026 · POM migration.** Discovery collected nine cases. Headless Chromium passed registration, valid login, savings creation, transfer, and the empty and nonnumeric Bill Pay cases on the public demo. Registration and the dependent tests used a separate credential file.
 
@@ -54,29 +61,21 @@ On November 16, 2026, discovery collected nine cases. A headless Chromium run us
 - **TC-42 zero amount failed:** ParaBank displayed a success confirmation for `0.00` and created a transaction while the balance stayed at $390.50.
 - **TC-42 negative amount failed:** ParaBank displayed a success confirmation for `-25.00`, created a transaction, and increased the selected account balance from $125.00 to $150.00.
 
-Both failures occurred at the assertion requiring payment confirmation to be hidden. The tests recorded the balance and transaction changes before asserting, so the diagnostics also show the account effects. Rejection assertions remain strict; the failures are not skipped or marked as expected passes.
+Both failures occurred at the assertion requiring payment confirmation to be hidden. The tests recorded the balance and transaction changes before asserting, so the diagnostics also show the account effects. Rejection assertions remained strict; in that run, the failures were not skipped or marked as expected failures.
 
 See the [dated validation record](docs/validation-2026-11-16.md) for commands, per-case results, and evidence locations. These observations describe that run of a shared demo, not a guarantee of its future state.
 
-### Known ParaBank Defect
+### Known ParaBank Defects
 
-**Invalid login opened another customer's account:** TC-40 failed in the October 7 and December 8 CI runs and passed in the November 16 local run.
+Each defect has an ID that its `xfail` marker names. [docs/known-defects.md](docs/known-defects.md) has the expected and actual results, run history, and how the markers work.
 
-In the [December 8, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47953302896) for the registration fix, TC-40 registered its own customer, then submitted that customer's username and password with `_invalid` appended.
+| ID | Defect | Affected case | First seen |
+| --- | --- | --- | --- |
+| PB-001 | Invalid login opened another customer's account | TC-40 | October 7, 2026 CI |
+| PB-002 | Bill Pay confirms zero and negative amounts | TC-42 `zero`, `negative` | November 16, 2026 local run |
+| PB-003 | Bill Pay shows a server error instead of amount feedback for `25abc` | TC-42 `mixed` | December 8, 2026 CI |
 
-- **Expected:** Incorrect credentials are rejected, a login error appears, and account information stays hidden.
-- **Actual:** ParaBank showed Accounts Overview, Log Out, and balances for a different customer. The welcome name and both account numbers belonged to someone else; the test's customer has a different name and one account.
-- **Failure:** The assertion in [TC-40](tests/ui/test_tc40_invalid_login.py) expected `#loginPanel` to be visible, but the element was missing. The page snapshot in the run log shows the other customer's details; they are not repeated here.
-
-The observation suggests that invalid credentials can open another customer's session on the public demo. The cause is not known from the test results alone.
-
-In the [October 7, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/37704360018), TC-44 registration and TC-39 valid login passed. TC-40 invalid login failed, giving a result of **2 passed, 1 failed**.
-
-- **Expected:** Incorrect credentials are rejected, a login error appears, and account information stays hidden.
-- **Actual:** After submitting a username and password with `_invalid` appended, the page displayed “Welcome Anton Tester,” Accounts Overview, Log Out, and account balances.
-- **Failure:** The assertion in [TC-40](tests/ui/test_tc40_invalid_login.py) expected `#loginPanel` to be visible, but the element was missing.
-
-That workflow completed setup and ran the three tests available at the time. Its failed status reported the observed application behavior. All test customers then shared the profile name "Anton Tester", so the welcome message could not show whose account had opened. TC-40 continues to enforce rejection of the incorrect credential combination.
+PB-001 is the most serious: in a December 8 CI run, incorrect credentials opened a session showing another customer's name, account numbers, and balances. TC-40 has also passed in some runs, so its marker is not strict.
 
 ## Project Structure
 
@@ -92,6 +91,7 @@ data/customer.py                        Synthetic customer data and generated cr
 docs/
     badges/                            README badge images
     README.md                          Documentation index
+    known-defects.md                   Defect IDs used by the xfail markers
     test-cases.md                      Current and planned coverage
     test-strategy.md                    Current approach and future scope
     validation-2026-11-16.md            Recorded local execution and defects
@@ -144,10 +144,12 @@ Each test registers its own customer, so any file runs alone and in any order. F
 
 ```powershell
 # All ten cases, headless and without the local action delay
-.\.venv\Scripts\python.exe -m pytest -s -o "addopts=-v --tb=short"
+.\.venv\Scripts\python.exe -m pytest -s -o "addopts=-v --tb=short" -ra
 ```
 
 To run one file, add its path after `-s`, for example `tests/ui/test_tc42_val_billpay_invalid_amount.py`.
+
+Known ParaBank defects are reported as expected failures (`XFAIL`), and `-ra` lists their defect IDs in the summary. To check whether the defects still occur, add `--runxfail`; the marked cases then run as normal tests and report failures.
 
 To inspect discovery without opening browsers:
 
@@ -168,9 +170,14 @@ The [Playwright Tests workflow](.github/workflows/playwright-tests.yml) runs on 
 - Uses Ubuntu and Python 3.12.
 - Installs the pinned Python dependencies, Chromium, and its system dependencies.
 - Runs all ten cases in one step. Each test registers its own customer, so no case depends on another.
-- Runs Chromium headlessly, removes the local action delay, and displays printed steps. The run continues after failures and returns a failing status if any case fails.
+- Runs Chromium headlessly, removes the local action delay, and displays printed steps. The run continues after failures.
+- Reports the [known ParaBank defects](docs/known-defects.md) as expected failures. Any other failure, a setup error, or an unexpected pass of a strict marker fails the run.
+- Writes a JUnit XML report and keeps a Playwright trace and screenshot for each failed case. The **Upload test results** step saves them as the `test-results` artifact for 14 days, including when the run fails.
+- A manual run can check **Report known ParaBank defects as failures**. This adds `--runxfail`, so the marked cases report failures and keep their evidence.
 
-Results are in the **Run UI tests** log. If a customer fixture fails, pytest reports a setup error instead of a test failure, which separates registration or demo problems from application defects. The local TC-42 failures and historical TC-40 result are documented above; read each CI run for its own result.
+Results are in the **Run UI tests** log and the `test-results` artifact. If a customer fixture fails, pytest reports a setup error instead of a test failure, which separates registration or demo problems from application defects. Read each CI run for its own result.
+
+Artifacts on a public repository can be downloaded by any signed-in GitHub user. A trace records the generated password that a test types into the login form; these belong to throwaway customers on the public demo.
 
 The public demo runs behind Cloudflare and can limit how fast a run sends requests. In the [second December 8, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47953974824), one TC-42 case received HTTP 429 (Too Many Requests) while reading its account, and the next case failed setup with the same status. The API helpers now wait and retry a request refused with HTTP 429, up to three attempts, and use the `Retry-After` header when the demo sends one. If the limit continues, the failure names it. Browser page loads are not retried.
 
@@ -203,8 +210,9 @@ pytest supplies console results. For a TC-42 report and failure evidence:
     --tracing retain-on-failure --screenshot only-on-failure --output=test-results/tc42
 ```
 
-Generated reports and Playwright artifacts are ignored by Git. The command above creates local failure evidence. The current CI workflow provides console logs; report generation, trace and screenshot capture, artifact uploads, and Testiny integration are planned for CI.
+Generated reports and Playwright artifacts are ignored by Git. The command above creates local failure evidence. CI uses the same options for every case and uploads the results; see [Continuous Integration](#continuous-integration). Testiny integration is planned.
 
+- [Known defects](docs/known-defects.md): defect IDs, evidence, and how the `xfail` markers work.
 - [Test strategy](docs/test-strategy.md): implemented approach and future scope.
 - [Test cases](docs/test-cases.md): six implemented scenarios and planned coverage.
 - [Validation record](docs/validation-2026-11-16.md): dated commands, results, and invalid-payment evidence.
@@ -215,6 +223,5 @@ Generated reports and Playwright artifacts are ignored by Git. The command above
 - Automate additional invalid combinations and missing-field validation.
 - Add logout, valid bill payments, and further account-service edge cases.
 - Develop API and integration tests in their placeholder directories.
-- Add CI reports and failure-artifact uploads.
 
 See [LICENSE](LICENSE) for the CC0 1.0 Universal terms.

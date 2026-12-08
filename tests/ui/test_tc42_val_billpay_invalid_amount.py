@@ -19,18 +19,39 @@ AMOUNT_REJECTED = re.compile(
     re.IGNORECASE,
 )
 
+# Known ParaBank defects (docs/known-defects.md). Each marker matches the failure
+# message of one assertion, so a failure anywhere else, such as setup, login, or
+# the balance and history checks, still fails the run. The markers are strict:
+# if ParaBank fixes a defect, the unexpected pass fails CI as a reminder to
+# remove its marker.
+CONFIRMS_NON_POSITIVE_AMOUNT = pytest.mark.xfail(
+    raises=pytest.RaisesExc(AssertionError, match=r"must not produce payment confirmation"),
+    reason="PB-002: Bill Pay confirms zero and negative amounts",
+    strict=True,
+)
+# (?s) lets .* cross the line breaks between Playwright's expected and actual values.
+SERVER_ERROR_FOR_MIXED_AMOUNT = pytest.mark.xfail(
+    raises=pytest.RaisesExc(
+        AssertionError, match=r"(?s)^Wrong amount feedback.*Actual value: An internal error has occurred"
+    ),
+    reason="PB-003: Bill Pay shows a server error instead of amount feedback for 25abc",
+    strict=True,
+)
+
 
 # Each variation gets a fresh page, its own customer, and its own pytest result.
 @pytest.mark.parametrize(
     ("variation", "amount", "expected_feedback"),
     [
         pytest.param("empty", "", "The amount cannot be empty.", id="empty"),
-        pytest.param("zero", "0.00", AMOUNT_REJECTED, id="zero"),
-        pytest.param("negative", "-25.00", AMOUNT_REJECTED, id="negative"),
+        pytest.param("zero", "0.00", AMOUNT_REJECTED, id="zero", marks=CONFIRMS_NON_POSITIVE_AMOUNT),
+        pytest.param("negative", "-25.00", AMOUNT_REJECTED, id="negative", marks=CONFIRMS_NON_POSITIVE_AMOUNT),
         pytest.param("nonnumeric", "abc", "Please enter a valid amount.", id="nonnumeric"),
         # The browser check uses parseFloat, which reads "25abc" as 25, so this
         # amount gets past the page's validation and reaches the server.
-        pytest.param("mixed", "25abc", "Please enter a valid amount.", id="mixed"),
+        pytest.param(
+            "mixed", "25abc", "Please enter a valid amount.", id="mixed", marks=SERVER_ERROR_FOR_MIXED_AMOUNT
+        ),
     ],
 )
 def test_tc42_val_billpay_invalid_amount(
@@ -124,7 +145,9 @@ def test_tc42_val_billpay_invalid_amount(
     print(f"\n{CYAN}› [9] Verify an appropriate validation message{RESET}")
     print(f"{DIM}    ↳ Expected: Feedback identifies the amount as required or invalid.{RESET}")
     expect(bill_pay.amount_feedback).to_be_visible()
-    expect(bill_pay.amount_feedback).to_have_text(expected_feedback)
+    expect(
+        bill_pay.amount_feedback, f"Wrong amount feedback for the {variation} amount {amount!r}."
+    ).to_have_text(expected_feedback)
 
     print(f"\n{CYAN}› [10] Verify the customer can correct the input{RESET}")
     print(f"{DIM}    ↳ Expected: Bill Pay remains usable and the amount can be changed to 25.00.{RESET}")

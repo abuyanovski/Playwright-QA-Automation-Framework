@@ -1,3 +1,4 @@
+import pytest
 from playwright.sync_api import Page, expect
 
 from data.customer import Credentials
@@ -7,6 +8,15 @@ from pages.routes import page_url
 from utils.console import CYAN, DIM, RESET, print_pass, print_title
 
 
+# Known ParaBank defect PB-001 (docs/known-defects.md). The marker covers only the
+# rejection checks in steps 5-7, whose messages start with "Incorrect credentials";
+# a failure anywhere else still fails the run. It is not strict because this case
+# passed on November 16, so a pass is reported as XPASS instead of failing CI.
+@pytest.mark.xfail(
+    raises=pytest.RaisesExc(AssertionError, match=r"^Incorrect credentials"),
+    reason="PB-001: invalid login opened another customer's account",
+    strict=False,
+)
 def test_tc40_invalid_login(page: Page, credentials: Credentials, base_url: str) -> None:
     """Verify that incorrect credentials do not grant account access."""
     login = LoginPage(page)
@@ -39,15 +49,17 @@ def test_tc40_invalid_login(page: Page, credentials: Credentials, base_url: str)
     # table already look correct before the login request completes.
     print(f"\n{CYAN}› [5] Check the login error{RESET}")
     print(f"{DIM}    ↳ Expected: A login error is displayed.{RESET}")
-    expect(login.error_message).to_be_visible()
+    expect(login.error_message, "Incorrect credentials did not show a login error.").to_be_visible()
 
     print(f"\n{CYAN}› [6] Check that login is rejected{RESET}")
     print(f"{DIM}    ↳ Expected: User stays outside the account area.{RESET}")
-    expect(login.panel).to_be_visible()
+    expect(login.panel, "Incorrect credentials closed the login panel.").to_be_visible()
 
     print(f"\n{CYAN}› [7] Check that Accounts Overview is blocked{RESET}")
     print(f"{DIM}    ↳ Expected: No accounts or balances are visible.{RESET}")
-    expect(page).not_to_have_url(page_url(base_url, overview.path))
-    expect(overview.table).to_be_hidden()
+    expect(page, "Incorrect credentials opened Accounts Overview.").not_to_have_url(
+        page_url(base_url, overview.path)
+    )
+    expect(overview.table, "Incorrect credentials showed account information.").to_be_hidden()
 
     print_pass("Invalid-login checks completed.")

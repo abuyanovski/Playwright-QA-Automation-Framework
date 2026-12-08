@@ -17,6 +17,11 @@ on:
       - "LICENSE"
   # Manual runs ignore the filter, so a full check is always one click away.
   workflow_dispatch:
+    inputs:
+      run_known_defects:
+        description: "Report known ParaBank defects as failures instead of expected failures"
+        type: boolean
+        default: false
 
 jobs:
   test:
@@ -39,4 +44,29 @@ jobs:
 
       - name: Run UI tests
         # Each test registers its own customer, so files can run in any order.
-        run: python -m pytest -s -o "addopts=-v --tb=short"
+        # Known ParaBank defects are marked xfail (docs/known-defects.md), so the
+        # run fails only on new problems. --runxfail turns those markers off to
+        # check whether the defects still occur.
+        env:
+          RUN_KNOWN_DEFECTS: ${{ inputs.run_known_defects }}
+        run: |
+          # -ra lists expected failures and their defect IDs in the summary.
+          args=(-s -o "addopts=-v --tb=short" -ra --junitxml=reports/junit.xml)
+          # Keep a trace and screenshot only for failed cases, as evidence.
+          args+=(--tracing retain-on-failure --screenshot only-on-failure --output test-results)
+          if [ "$RUN_KNOWN_DEFECTS" = "true" ]; then
+            args+=(--runxfail)
+          fi
+          python -m pytest "${args[@]}"
+
+      - name: Upload test results
+        # Upload after failures too; that is when the evidence is needed.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            reports/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
