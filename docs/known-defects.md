@@ -40,6 +40,8 @@ The observation suggests that invalid credentials can open another customer's se
 | November 16, 2026 | Local | Passed |
 | December 8, 2026 | CI, five full-suite runs | Failed in all five |
 | December 8, 2026 | Local, markers on and off | Passed in both runs |
+| December 8, 2026 | CI with markers on: [pull request](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/48126163866) and [`main`](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/48126581537) | Passed in both (`XPASS`) |
+| December 8, 2026 | [Manual CI, markers off](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/48126933952) | Passed |
 
 ## PB-002: Bill Pay confirms zero and negative amounts
 
@@ -56,6 +58,7 @@ The effect on the account has changed between runs:
 | November 16, 2026 | [Local](validation-2026-11-16.md) | Both amounts created a transaction. The negative payment raised the balance from $125.00 to $150.00. |
 | December 8, 2026 | [CI](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884) | The balance stayed at $515.50 and no transaction was recorded. |
 | December 8, 2026 | Local, `--runxfail` | Both amounts created a transaction. The negative payment raised the balance from $515.50 to $540.50. |
+| December 8, 2026 | [Manual CI, markers off](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/48126933952) | The zero payment was confirmed and created a transaction; the balance stayed at $515.50. The negative result is unknown: ParaBank answered HTTP 429 when the test read the account after submitting the payment. |
 
 ## PB-003: Bill Pay shows a server error for `25abc`
 
@@ -67,4 +70,4 @@ The page checks the amount with `parseFloat`, which reads `25abc` as 25, so the 
 - **Actual:** "An internal error has occurred and has been logged." The payment is not processed; the balance and transaction history stay the same.
 - **Failing check:** the feedback text check in step 9. The marker matches only when the feedback shows this server error.
 
-First seen in the [December 8, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47956114005). It occurred again in the later December 8 CI run and in the local run with markers on.
+First seen in the [December 8, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47956114005). It occurred again in the later December 8 CI run, in the local run with markers on, in the pull request and `main` CI runs after the markers were added, and in the manual CI run with the markers off.
