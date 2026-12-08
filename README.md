@@ -64,6 +64,7 @@ That workflow completed setup and ran the three tests available at the time. Its
 api/
     accounts.py                         Account reads and account opening
     customers.py                        Customer registration over HTTP
+    rate_limit.py                       Waits and retries requests refused with HTTP 429
 data/customer.py                        Synthetic customer data and generated credentials
 docs/
     README.md                          Documentation index
@@ -147,6 +148,8 @@ The [Playwright Tests workflow](.github/workflows/playwright-tests.yml) runs on 
 - Runs Chromium headlessly, removes the local action delay, and displays printed steps. The run continues after failures and returns a failing status if any case fails.
 
 Results are in the **Run UI tests** log. If a customer fixture fails, pytest reports a setup error instead of a test failure, which separates registration or demo problems from application defects. The local TC-42 failures and historical TC-40 result are documented above; read each CI run for its own result.
+
+The public demo runs behind Cloudflare and can limit how fast a run sends requests. In the [second December 8, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47953974824), one TC-42 case received HTTP 429 (Too Many Requests) while reading its account, and the next case failed setup with the same status. The API helpers now wait and retry a request refused with HTTP 429, up to three attempts, and use the `Retry-After` header when the demo sends one. If the limit continues, the failure names it. Browser page loads are not retried.
 
 ## Console Output
 

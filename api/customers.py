@@ -3,6 +3,7 @@ import re
 
 from playwright.sync_api import APIRequestContext
 
+from api.rate_limit import send_with_retry
 from data.customer import Credentials, Customer
 
 
@@ -31,9 +32,9 @@ def register_customer(request: APIRequestContext, customer: Customer, credential
 
     # RegisterCustomerController keeps the form in the session (@SessionAttributes),
     # so open it first, as a browser would. Posting without it returns HTTP 500.
-    form_page = request.get("register.htm")
+    form_page = send_with_retry(request.get, "register.htm")
     assert form_page.ok, f"Could not open the registration form: HTTP {form_page.status}."
-    response = request.post("register.htm", form=form)
+    response = send_with_retry(request.post, "register.htm", form=form)
 
     # ParaBank answers HTTP 200 even when it shows the form again with errors,
     # so the success message is the real signal. Report the app's own reason.
@@ -46,7 +47,7 @@ def register_customer(request: APIRequestContext, customer: Customer, credential
 
 def read_customer_id(request: APIRequestContext) -> int:
     """The Open Account page embeds the signed-in customer's ID in its script."""
-    response = request.get("openaccount.htm")
+    response = send_with_retry(request.get, "openaccount.htm")
     assert response.ok, f"Could not load Open New Account: HTTP {response.status}."
     match = CUSTOMER_ID.search(response.text())
     assert match, "Open New Account did not include a customer ID. Is this session signed in?"
