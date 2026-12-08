@@ -28,6 +28,11 @@ def register_customer(request: APIRequestContext, customer: Customer, credential
         "customer.password": credentials.password,
         "repeatedPassword": credentials.password,
     }
+
+    # RegisterCustomerController keeps the form in the session (@SessionAttributes),
+    # so open it first, as a browser would. Posting without it returns HTTP 500.
+    form_page = request.get("register.htm")
+    assert form_page.ok, f"Could not open the registration form: HTTP {form_page.status}."
     response = request.post("register.htm", form=form)
 
     # ParaBank answers HTTP 200 even when it shows the form again with errors,
