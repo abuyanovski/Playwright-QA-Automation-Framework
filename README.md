@@ -10,6 +10,14 @@ A QA automation portfolio built with Python, Playwright, and pytest against the 
 
 Six UI test functions produce ten pytest cases, and all six use page objects. In the [latest CI run on December 8, 2026](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884), six cases passed and four failed. The four failures are ParaBank behavior that the tests are written to reject: an invalid login opened a signed-in session, zero and negative bill payments were confirmed, and a `25abc` amount produced a generic server error. [Verification results](#verification-results)
 
+## AI Transparency
+
+This project was built with AI assistance.
+
+AI supported parts of the development process, including implementation, refactoring, debugging, documentation, and iteration. Project direction, framework design, test coverage decisions, review, and final validation were all handled by the repository owner.
+
+Any AI-generated output was reviewed, adjusted, and validated before being accepted. Final responsibility for the code, documentation, and test behavior remains with the repository owner.
+
 ## Current Tests
 
 | Test case | File | What it checks |
@@ -101,7 +109,6 @@ tests/
     api/.gitkeep                        Future API tests
     integration/.gitkeep                Future integration tests
 utils/console.py                        Console colors and test banners
-AGENTS.md                               Project writing guidelines
 conftest.py                             Loads the fixtures plugin and sets UTF-8 output
 pytest.ini                              Discovery, markers, browser defaults
 requirements.txt                        Active dependency pins
