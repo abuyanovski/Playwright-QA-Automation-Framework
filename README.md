@@ -1,10 +1,10 @@
 # Playwright QA Automation Framework
 
-![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![Playwright 1.62](https://img.shields.io/badge/Playwright-1.62-2EAD33)
-![pytest 9.1](https://img.shields.io/badge/pytest-9.1-0A9EDC?logo=pytest&logoColor=white)
-![GitHub Actions CI](https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?logo=githubactions&logoColor=white)
-[![December 8 CI: 6 passed, 4 known defects](https://img.shields.io/badge/Dec%208%20CI-6%20passed%20%C2%B7%204%20known%20defects-D97706)](#verification-results)
+![Python 3.12](https://cdn.jsdelivr.net/gh/abuyanovski/Playwright-QA-Automation-Framework@main/docs/badges/python.svg)
+![Playwright 1.62](https://cdn.jsdelivr.net/gh/abuyanovski/Playwright-QA-Automation-Framework@main/docs/badges/playwright.svg)
+![pytest 9.1](https://cdn.jsdelivr.net/gh/abuyanovski/Playwright-QA-Automation-Framework@main/docs/badges/pytest.svg)
+![GitHub Actions CI](https://cdn.jsdelivr.net/gh/abuyanovski/Playwright-QA-Automation-Framework@main/docs/badges/github-actions.svg)
+[![December 8 CI: 6 passed, 4 known defects](https://cdn.jsdelivr.net/gh/abuyanovski/Playwright-QA-Automation-Framework@main/docs/badges/ci-result.svg)](#verification-results)
 
 A QA automation portfolio built with Python, Playwright, and pytest against the public ParaBank demo. Coverage includes registration, login, invalid bill-payment amounts, savings-account creation, and transfers.
 
@@ -90,6 +90,7 @@ api/
     rate_limit.py                       Waits and retries requests refused with HTTP 429
 data/customer.py                        Synthetic customer data and generated credentials
 docs/
+    badges/                            README badge images
     README.md                          Documentation index
     test-cases.md                      Current and planned coverage
     test-strategy.md                    Current approach and future scope
