@@ -4,14 +4,7 @@ from data.customer import Credentials
 from pages.accounts_overview import AccountsOverviewPage
 from pages.login import LoginPage
 from pages.routes import page_url
-
-
-# Terminal colors. RESET returns the text to its normal appearance.
-BLUE = "\033[1;34m"
-CYAN = "\033[36m"
-DIM = "\033[2m"
-GREEN = "\033[1;32m"
-RESET = "\033[0m"
+from utils.console import CYAN, DIM, RESET, print_pass, print_title
 
 
 def test_tc40_invalid_login(page: Page, credentials: Credentials, base_url: str) -> None:
@@ -23,9 +16,7 @@ def test_tc40_invalid_login(page: Page, credentials: Credentials, base_url: str)
     invalid_username = f"{credentials.username}_invalid"
     invalid_password = f"{credentials.password}_invalid"
 
-    print(f"\n{BLUE}=================================================={RESET}")
-    print(f"{BLUE}             ◆ TC-40: INVALID LOGIN{RESET}")
-    print(f"{BLUE}=================================================={RESET}")
+    print_title("TC-40: INVALID LOGIN")
 
     print(f"\n{CYAN}› [1] Open the login page{RESET}")
     print(f"{DIM}    ↳ Expected: ParaBank login page is visible.{RESET}")
@@ -59,6 +50,4 @@ def test_tc40_invalid_login(page: Page, credentials: Credentials, base_url: str)
     expect(page).not_to_have_url(page_url(base_url, overview.path))
     expect(overview.table).to_be_hidden()
 
-    print(f"\n{GREEN}--------------------------------------------------{RESET}")
-    print(f"{GREEN}✓ PASS: Invalid-login checks completed.{RESET}")
-    print(f"{GREEN}--------------------------------------------------{RESET}")
+    print_pass("Invalid-login checks completed.")

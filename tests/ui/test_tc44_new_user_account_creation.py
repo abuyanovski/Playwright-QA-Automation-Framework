@@ -5,14 +5,7 @@ from pages.account_services import AccountServicesMenu
 from pages.login import LoginPage
 from pages.registration import RegistrationPage
 from pages.routes import page_url
-
-
-# Terminal colors. RESET returns the text to its normal appearance.
-BLUE = "\033[1;34m"
-CYAN = "\033[36m"
-DIM = "\033[2m"
-GREEN = "\033[1;32m"
-RESET = "\033[0m"
+from utils.console import CYAN, DIM, RESET, print_pass, print_title
 
 
 def test_tc44_new_user_account_creation(page: Page, base_url: str) -> None:
@@ -21,9 +14,7 @@ def test_tc44_new_user_account_creation(page: Page, base_url: str) -> None:
     registration = RegistrationPage(page)
     menu = AccountServicesMenu(page)
 
-    print(f"\n{BLUE}=================================================={RESET}")
-    print(f"{BLUE}           ◆ TC-44: ACCOUNT CREATION{RESET}")
-    print(f"{BLUE}=================================================={RESET}")
+    print_title("TC-44: ACCOUNT CREATION")
 
     print(f"\n{CYAN}› [1] Open the login page{RESET}")
     print(f"{DIM}    ↳ Expected: ParaBank login page is visible.{RESET}")
@@ -79,9 +70,7 @@ def test_tc44_new_user_account_creation(page: Page, base_url: str) -> None:
         "Accounts Overview"
     )
 
-    print(f"\n{GREEN}--------------------------------------------------{RESET}")
-    print(f"{GREEN}✓ PASS: Account created and account navigation verified.{RESET}")
-    print(f"{GREEN}--------------------------------------------------{RESET}")
+    print_pass("Account created and account navigation verified.")
     print(f"{DIM}    ↳ Username: {credentials.username}{RESET}")
     # Keep the generated password out of console output.
     print(f"{DIM}    ↳ Password: [hidden]{RESET}")

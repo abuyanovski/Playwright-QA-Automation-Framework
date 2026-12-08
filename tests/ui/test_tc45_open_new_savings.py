@@ -8,14 +8,7 @@ from pages.account_services import AccountServicesMenu
 from pages.accounts_overview import AccountsOverviewPage
 from pages.login import LoginPage
 from pages.open_account import OpenAccountPage
-
-
-# Terminal colors. RESET returns the text to its normal appearance.
-BLUE = "\033[1;34m"
-CYAN = "\033[36m"
-DIM = "\033[2m"
-GREEN = "\033[1;32m"
-RESET = "\033[0m"
+from utils.console import CYAN, DIM, RESET, print_pass, print_title
 
 
 def test_tc45_open_new_savings(page: Page, credentials: Credentials) -> None:
@@ -26,9 +19,7 @@ def test_tc45_open_new_savings(page: Page, credentials: Credentials) -> None:
     details = AccountDetailsPage(page)
     opening = OpenAccountPage(page)
 
-    print(f"\n{BLUE}=================================================={RESET}")
-    print(f"{BLUE}          ◆ TC-45: OPEN NEW SAVINGS ACCOUNT{RESET}")
-    print(f"{BLUE}=================================================={RESET}")
+    print_title("TC-45: OPEN NEW SAVINGS ACCOUNT")
 
     print(f"\n{CYAN}› Setup: Log in as the new customer{RESET}")
     print(f"{DIM}    ↳ Expected: Account services and Log Out are visible.{RESET}")
@@ -100,6 +91,4 @@ def test_tc45_open_new_savings(page: Page, credentials: Credentials) -> None:
     expect(details.account_id).to_have_text(new_account_number)
     expect(details.account_type).to_have_text("SAVINGS")
 
-    print(f"\n{GREEN}--------------------------------------------------{RESET}")
-    print(f"{GREEN}✓ PASS: New savings account opened and details verified.{RESET}")
-    print(f"{GREEN}--------------------------------------------------{RESET}")
+    print_pass("New savings account opened and details verified.")
