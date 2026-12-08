@@ -1,6 +1,6 @@
 # Documentation
 
-These documents distinguish six implemented UI test functions from future development. TC-42 has four automated variations, bringing the verified discovery count to nine cases.
+These documents distinguish six implemented UI test functions from future development. TC-42 has five automated variations, bringing the discovery count to ten cases.
 
 - [Test strategy](test-strategy.md): current approach, data, execution, and planned scope.
 - [Test cases](test-cases.md): registration, login, invalid bill payments, savings-account creation, and transfers, plus planned scenarios.

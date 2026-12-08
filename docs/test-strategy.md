@@ -9,13 +9,13 @@ Validate ParaBank registration, login, invalid bill payments, savings-account cr
 - TC-44 registers a unique customer through the UI and checks confirmation and authenticated navigation.
 - TC-39 logs in as a newly registered customer and checks authenticated navigation, the absence of a login error, and the Accounts Overview URL and table.
 - TC-40 submits incorrect variants of a new customer's credentials and checks for rejected login, a visible error, and hidden account information.
-- TC-42 checks four invalid payment amounts, validation feedback, unchanged balance and transaction history, and the ability to edit the amount after rejection.
+- TC-42 checks five invalid payment amounts, validation feedback, unchanged balance and transaction history, and the ability to edit the amount after rejection.
 - TC-45 opens a savings account and checks confirmation, the new account number, and the account type.
 - TC-46 transfers $25, checks both balance changes using Decimal, and verifies one new source-account debit.
 
-Each login test currently uses one credential combination. Manual repeat reminders in the output do not automate additional variations.
+Each login test currently uses one credential combination.
 
-The six test functions use Playwright page objects and pytest-playwright’s `page` fixture. TC-42 runs four amount variations, bringing discovery to nine cases. The tests own the expected outcomes and print each numbered step beside its action or assertion.
+The six test functions use Playwright page objects and pytest-playwright’s `page` fixture. TC-42 runs five amount variations, bringing discovery to ten cases. The tests own the expected outcomes and print each numbered step beside its action or assertion.
 
 ## Page Objects and Configuration
 
@@ -40,7 +40,7 @@ Nothing is saved between tests, so any test runs alone from a clean checkout and
 
 ## Execution
 
-Use the project's virtual environment and the [README commands](../README.md#running-the-tests). A plain `pytest` run covers all nine cases, and any file runs on its own. Because each case has its own customer, an invalid payment that ParaBank processes in TC-42 cannot change another test's starting balance.
+Use the project's virtual environment and the [README commands](../README.md#running-the-tests). A plain `pytest` run covers all ten cases, and any file runs on its own. Because each case has its own customer, an invalid payment that ParaBank processes in TC-42 cannot change another test's starting balance.
 
 CI runs all cases in one step without fail-fast behavior, so each case reports its own result. A fixture failure appears as a setup error, which separates registration or demo problems from application defects.
 

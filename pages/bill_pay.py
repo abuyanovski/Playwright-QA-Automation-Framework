@@ -19,7 +19,12 @@ class BillPayPage:
         self.confirmation = page.locator("#billpayResult")
         self.empty_amount = page.locator("#validationModel-amount-empty")
         self.invalid_amount = page.locator("#validationModel-amount-invalid")
-        self.amount_feedback = self.invalid_amount.or_(page.locator("#billpayError .error")).filter(visible=True)
+        # Whichever amount message is showing: browser validation or a server error.
+        self.amount_feedback = (
+            self.empty_amount.or_(self.invalid_amount)
+            .or_(page.locator("#billpayError .error"))
+            .filter(visible=True)
+        )
         self.outcome = (
             self.empty_amount.or_(self.invalid_amount)
             .or_(self.confirmation).or_(page.locator("#billpayError"))

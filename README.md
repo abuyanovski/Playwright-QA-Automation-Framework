@@ -2,7 +2,7 @@
 
 A QA automation portfolio built with Python, Playwright, and pytest against the public ParaBank demo. Coverage includes registration, login, invalid bill-payment amounts, savings-account creation, and transfers.
 
-Six UI test functions produce nine pytest cases. All six now use page objects. On November 27, six cases passed on the public demo and three passed against simulated rejection responses. [Verification results](#verification-results)
+Six UI test functions produce ten pytest cases. All six now use page objects. On November 27, six cases passed on the public demo and three passed against simulated rejection responses. [Verification results](#verification-results)
 
 ## Current Tests
 
@@ -11,13 +11,13 @@ Six UI test functions produce nine pytest cases. All six now use page objects. O
 | TC-44: Account creation | [test_tc44_new_user_account_creation.py](tests/ui/test_tc44_new_user_account_creation.py) | Registers a unique customer through the UI and checks registration confirmation and account navigation. |
 | TC-39: Valid login | [test_tc39_valid_login.py](tests/ui/test_tc39_valid_login.py) | Logs in as a newly registered customer and checks authenticated navigation, no visible login error, the Accounts Overview URL, and the account table. |
 | TC-40: Invalid login | [test_tc40_invalid_login.py](tests/ui/test_tc40_invalid_login.py) | Adds `_invalid` to a new customer's username and password, submits them, and checks that login is rejected, an error is visible, and account information is hidden. |
-| TC-42: Invalid bill-payment amounts | [test_tc42_val_billpay_invalid_amount.py](tests/ui/test_tc42_val_billpay_invalid_amount.py) | Automates empty, zero, negative, and nonnumeric amounts; checks rejection, feedback, unchanged balance and transaction history, and editable input. |
+| TC-42: Invalid bill-payment amounts | [test_tc42_val_billpay_invalid_amount.py](tests/ui/test_tc42_val_billpay_invalid_amount.py) | Automates empty, zero, negative, nonnumeric, and mixed (`25abc`) amounts; checks rejection, feedback, unchanged balance and transaction history, and editable input. |
 | TC-45: Open savings account | [test_tc45_open_new_savings.py](tests/ui/test_tc45_open_new_savings.py) | Opens a savings account using an existing funding account and checks confirmation, a different account number, and SAVINGS account details. |
 | TC-46: Transfer funds | [test_tc46_tx_funds_between_accounts.py](tests/ui/test_tc46_tx_funds_between_accounts.py) | Transfers $25, checks confirmation and exact changes to both balances, and verifies one new source-account debit. |
 
-Each login test currently uses one credential combination. Its printed Step 8 is a manual repeat reminder; additional login variations and missing-field cases are not automated yet. TC-42's four amount variations are automated and receive separate pytest results.
+Each login test currently uses one credential combination; additional login variations and missing-field cases are not automated yet. TC-42's five amount variations are automated. Each states its expected feedback in the test parameters and receives a separate pytest result.
 
-TC-42 uses authenticated API reads to compare balances and transaction IDs without leaving the payment form. A zero-dollar payment can create a transaction without changing the balance. TC-46 uses Decimal for money calculations and compares transaction links so an older transfer cannot satisfy its final assertion. These checks support the UI scenarios; standalone API and integration suites remain planned.
+TC-42 uses authenticated API reads to compare balances and transaction IDs without leaving the payment form. A zero-dollar payment can create a transaction without changing the balance. The `25abc` case targets the page's `parseFloat` check, which reads the value as 25 and sends it to the server. ParaBank's source suggests the server answers with a generic error and hides the form; this has not been confirmed on the public demo. TC-46 uses Decimal for money calculations and compares transaction links so an older transfer cannot satisfy its final assertion. These checks support the UI scenarios; standalone API and integration suites remain planned.
 
 ## Verification Results
 
@@ -111,7 +111,7 @@ Choose the intended Python installation before creating the virtual environment.
 Each test registers its own customer, so any file runs alone and in any order. From the repository root:
 
 ```powershell
-# All nine cases, headless and without the local action delay
+# All ten cases, headless and without the local action delay
 .\.venv\Scripts\python.exe -m pytest -s -o "addopts=-v --tb=short"
 ```
 
@@ -135,7 +135,7 @@ The [Playwright Tests workflow](.github/workflows/playwright-tests.yml) runs on 
 
 - Uses Ubuntu and Python 3.12.
 - Installs the pinned Python dependencies, Chromium, and its system dependencies.
-- Runs all nine cases in one step. Each test registers its own customer, so no case depends on another.
+- Runs all ten cases in one step. Each test registers its own customer, so no case depends on another.
 - Runs Chromium headlessly, removes the local action delay, and displays printed steps. The run continues after failures and returns a failing status if any case fails.
 
 Results are in the **Run UI tests** log. If a customer fixture fails, pytest reports a setup error instead of a test failure, which separates registration or demo problems from application defects. The local TC-42 failures and historical TC-40 result are documented above; read each CI run for its own result.
@@ -148,7 +148,6 @@ Use `-s` to show the printed steps. All six test functions follow the style save
 - Cyan `› [number]` step labels with space between steps.
 - Dim, indented `↳ Expected:` descriptions.
 - Green `✓ PASS` after the checks complete.
-- `↻` marks a manual repeat reminder.
 
 The formatting uses simple color constants and `print()` statements. Expected-result text describes the intended outcome; Playwright assertions enforce the implemented checks.
 

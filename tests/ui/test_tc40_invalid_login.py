@@ -44,22 +44,20 @@ def test_tc40_invalid_login(page: Page, credentials: Credentials, base_url: str)
     print(f"{DIM}    ↳ Expected: Login request is submitted.{RESET}")
     login.submit()
 
-    print(f"\n{CYAN}› [5] Check that login is rejected{RESET}")
-    print(f"{DIM}    ↳ Expected: User stays outside the account area.{RESET}")
-    expect(login.panel).to_be_visible()
-
-    print(f"\n{CYAN}› [6] Check the login error{RESET}")
+    # Wait for the server's answer first. The login panel and the hidden account
+    # table already look correct before the login request completes.
+    print(f"\n{CYAN}› [5] Check the login error{RESET}")
     print(f"{DIM}    ↳ Expected: A login error is displayed.{RESET}")
     expect(login.error_message).to_be_visible()
+
+    print(f"\n{CYAN}› [6] Check that login is rejected{RESET}")
+    print(f"{DIM}    ↳ Expected: User stays outside the account area.{RESET}")
+    expect(login.panel).to_be_visible()
 
     print(f"\n{CYAN}› [7] Check that Accounts Overview is blocked{RESET}")
     print(f"{DIM}    ↳ Expected: No accounts or balances are visible.{RESET}")
     expect(page).not_to_have_url(page_url(base_url, overview.path))
     expect(overview.table).to_be_hidden()
-
-    # Manual reminder: this test currently uses one invalid credential combination.
-    print(f"\n{CYAN}↻ [8] Repeat with other invalid credentials (manual){RESET}")
-    print(f"{DIM}    ↳ Expected: Each invalid combination is rejected.{RESET}")
 
     print(f"\n{GREEN}--------------------------------------------------{RESET}")
     print(f"{GREEN}✓ PASS: Invalid-login checks completed.{RESET}")
