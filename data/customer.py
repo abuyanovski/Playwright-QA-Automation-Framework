@@ -6,6 +6,7 @@ from uuid import uuid4
 
 @dataclass(frozen=True)
 class Credentials:
+    # repr=False keeps the password out of pytest's failure output.
     username: str
     password: str = field(repr=False)
 
@@ -19,6 +20,7 @@ class Contact:
     phone: str = "2065551234"
 
 
+# Profile values are fixed sample data; only the credentials change per test.
 @dataclass(frozen=True)
 class Customer:
     first_name: str = "Anton"

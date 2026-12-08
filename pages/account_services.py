@@ -2,6 +2,11 @@ from playwright.sync_api import Page
 
 
 class AccountServicesMenu:
+    """Account Services links in the left panel, shown on every page after login.
+
+    Tests treat a visible Log Out link as the sign that a customer is logged in.
+    """
+
     def __init__(self, page: Page):
         self.panel = page.locator("#leftPanel")
         self.overview = self.panel.get_by_role("link", name="Accounts Overview", exact=True)

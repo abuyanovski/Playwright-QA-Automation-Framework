@@ -18,18 +18,34 @@ DIM = "\033[2m"
 GREEN = "\033[1;32m"
 RESET = "\033[0m"
 
-# Step 11 is automated: each variation gets a fresh page and its own pytest result.
+# ParaBank has no message for zero or negative amounts, so those cases accept
+# any wording that names the amount and rejects it.
+AMOUNT_REJECTED = re.compile(
+    r"(?=.*\bamount\b)(?=.*(?:\binvalid\b|\brequired\b|\bpositive\b|valid amount|greater than (?:zero|0)))",
+    re.IGNORECASE,
+)
+
+
+# Each variation gets a fresh page, its own customer, and its own pytest result.
 @pytest.mark.parametrize(
-    ("variation", "amount"),
+    ("variation", "amount", "expected_feedback"),
     [
-        pytest.param("empty", "", id="empty"),
-        pytest.param("zero", "0.00", id="zero"),
-        pytest.param("negative", "-25.00", id="negative"),
-        pytest.param("nonnumeric", "abc", id="nonnumeric"),
+        pytest.param("empty", "", "The amount cannot be empty.", id="empty"),
+        pytest.param("zero", "0.00", AMOUNT_REJECTED, id="zero"),
+        pytest.param("negative", "-25.00", AMOUNT_REJECTED, id="negative"),
+        pytest.param("nonnumeric", "abc", "Please enter a valid amount.", id="nonnumeric"),
+        # The browser check uses parseFloat, which reads "25abc" as 25, so this
+        # amount gets past the page's validation and reaches the server.
+        pytest.param("mixed", "25abc", "Please enter a valid amount.", id="mixed"),
     ],
 )
 def test_tc42_val_billpay_invalid_amount(
-    page: Page, credentials: Credentials, base_url: str, variation: str, amount: str
+    page: Page,
+    credentials: Credentials,
+    base_url: str,
+    variation: str,
+    amount: str,
+    expected_feedback: str | re.Pattern[str],
 ) -> None:
     """Reject invalid bill payments without changing the source account.
 
@@ -116,22 +132,8 @@ def test_tc42_val_billpay_invalid_amount(
 
     print(f"\n{CYAN}› [9] Verify an appropriate validation message{RESET}")
     print(f"{DIM}    ↳ Expected: Feedback identifies the amount as required or invalid.{RESET}")
-    if variation == "empty":
-        feedback = bill_pay.empty_amount
-        expect(feedback).to_be_visible()
-        expect(feedback).to_have_text("The amount cannot be empty.")
-    elif variation == "nonnumeric":
-        feedback = bill_pay.invalid_amount
-        expect(feedback).to_be_visible()
-        expect(feedback).to_have_text("Please enter a valid amount.")
-    else:
-        feedback = bill_pay.amount_feedback
-        expect(feedback).to_be_visible()
-        expect(feedback).to_contain_text(re.compile(r"\bamount\b", re.IGNORECASE))
-        expect(feedback).to_contain_text(re.compile(
-            r"\b(?:invalid|required|positive)\b|valid amount|greater than (?:zero|0)",
-            re.IGNORECASE,
-        ))
+    expect(bill_pay.amount_feedback).to_be_visible()
+    expect(bill_pay.amount_feedback).to_have_text(expected_feedback)
 
     print(f"\n{CYAN}› [10] Verify the customer can correct the input{RESET}")
     print(f"{DIM}    ↳ Expected: Bill Pay remains usable and the amount can be changed to 25.00.{RESET}")

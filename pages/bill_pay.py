@@ -6,6 +6,8 @@ from data.customer import Contact
 
 
 class BillPayPage:
+    """Bill Payment Service form, its validation messages, and its two result panels."""
+
     path = "billpay.htm"
 
     def __init__(self, page: Page):
@@ -19,7 +21,14 @@ class BillPayPage:
         self.confirmation = page.locator("#billpayResult")
         self.empty_amount = page.locator("#validationModel-amount-empty")
         self.invalid_amount = page.locator("#validationModel-amount-invalid")
-        self.amount_feedback = self.invalid_amount.or_(page.locator("#billpayError .error")).filter(visible=True)
+        # Whichever amount message is showing: browser validation or a server error.
+        self.amount_feedback = (
+            self.empty_amount.or_(self.invalid_amount)
+            .or_(page.locator("#billpayError .error"))
+            .filter(visible=True)
+        )
+        # Any visible response to Send Payment. Waiting for this first keeps
+        # "confirmation is hidden" from passing before the app has answered.
         self.outcome = (
             self.empty_amount.or_(self.invalid_amount)
             .or_(self.confirmation).or_(page.locator("#billpayError"))
@@ -27,6 +36,7 @@ class BillPayPage:
         )
 
     def fill_payee_details(self, name: str, contact: Contact) -> None:
+        """Fill each payee field and confirm it holds the value before moving on."""
         fields = {
             "payee.name": name,
             "payee.address.street": contact.street,
@@ -41,6 +51,10 @@ class BillPayPage:
             expect(field).to_have_value(value)
 
     def select_first_source(self) -> str:
+        """Choose the first source account and return its number.
+
+        The list fills in from an API call, so wait for a real account number first.
+        """
         option = self.source.locator("option").first
         expect(option).to_have_text(re.compile(r"^\d+$"))
         account_id = option.inner_text().strip()

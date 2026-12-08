@@ -56,10 +56,6 @@ def test_tc39_valid_login(page: Page, credentials: Credentials, base_url: str) -
     expect(page).to_have_url(page_url(base_url, overview.path))
     expect(overview.table).to_be_visible()
 
-    # Manual reminder: this test currently uses one credential combination.
-    print(f"\n{CYAN}↻ [8] Repeat with other valid accounts (manual){RESET}")
-    print(f"{DIM}    ↳ Expected: Each valid account can log in.{RESET}")
-
     print(f"\n{GREEN}--------------------------------------------------{RESET}")
     print(f"{GREEN}✓ PASS: Login checks completed for the new customer.{RESET}")
     print(f"{GREEN}--------------------------------------------------{RESET}")

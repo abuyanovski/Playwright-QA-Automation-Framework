@@ -5,6 +5,8 @@ from playwright.sync_api import Locator, Page, expect
 
 
 class AccountsOverviewPage:
+    """Accounts Overview: one row per account, then a total row."""
+
     path = "overview.htm"
 
     def __init__(self, page: Page):
@@ -23,11 +25,14 @@ class AccountsOverviewPage:
     def open_details(self, account_id: str) -> None:
         self.row_for(account_id).get_by_role("link", name=account_id, exact=True).click()
 
+    # Account columns: Account, Balance, Available Amount.
     def balance_cell(self, account_id: str) -> Locator:
         return self.row_for(account_id).get_by_role("cell").nth(1)
 
     @staticmethod
     def _read_money(cell: Locator) -> Decimal:
+        # Waiting for a full money value also waits for the table's API data to load.
+        # The pattern accepts both negative formats, -$10.00 and $-10.00.
         expect(cell).to_have_text(re.compile(r"^(?:-\$|\$-?)[\d,]+\.\d{2}$"))
         return Decimal(cell.inner_text().strip().replace("$", "").replace(",", ""))
 

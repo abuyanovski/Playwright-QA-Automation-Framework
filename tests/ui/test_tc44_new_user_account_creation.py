@@ -38,7 +38,6 @@ def test_tc44_new_user_account_creation(page: Page, base_url: str) -> None:
     # A fresh username avoids conflicts with accounts created by earlier runs.
     credentials = new_credentials()
 
-    # Act: use fixed sample customer data for the registration profile.
     print(f"\n{CYAN}› [3] Enter customer information{RESET}")
     print(f"{DIM}    ↳ Expected: Personal and address fields are filled.{RESET}")
     registration.fill_customer_details(Customer())
@@ -52,7 +51,6 @@ def test_tc44_new_user_account_creation(page: Page, base_url: str) -> None:
     print(f"{DIM}    ↳ Expected: Password is entered and masked.{RESET}")
     registration.password.fill(credentials.password)
 
-    # Reuse the password variable so the confirmation matches the original entry.
     print(f"\n{CYAN}› [6] Confirm the password{RESET}")
     print(f"{DIM}    ↳ Expected: Both password fields match.{RESET}")
     registration.confirm_password.fill(credentials.password)
