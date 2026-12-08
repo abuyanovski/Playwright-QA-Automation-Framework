@@ -85,9 +85,9 @@ tests/
         test_tc46_tx_funds_between_accounts.py
     api/.gitkeep                        Future API tests
     integration/.gitkeep                Future integration tests
-utils/.gitkeep                          Future shared helpers
+utils/console.py                        Console colors and test banners
 AGENTS.md                               Project writing guidelines
-conftest.py                             Loads the fixtures plugin
+conftest.py                             Loads the fixtures plugin and sets UTF-8 output
 pytest.ini                              Discovery, markers, browser defaults
 requirements.txt                        Active dependency pins
 LICENSE                                 CC0 1.0 Universal
@@ -160,7 +160,7 @@ Use `-s` to show the printed steps. All six test functions follow the style save
 - Dim, indented `↳ Expected:` descriptions.
 - Green `✓ PASS` after the checks complete.
 
-The formatting uses simple color constants and `print()` statements. Expected-result text describes the intended outcome; Playwright assertions enforce the implemented checks.
+The colors and the title and pass banners are defined once in [utils/console.py](utils/console.py). Each test prints its own steps with `print()` beside the action it describes. Output is written as UTF-8, so the symbols also work when a Windows run is redirected to a file. Expected-result text describes the intended outcome; Playwright assertions enforce the implemented checks.
 
 ## Test Data
 

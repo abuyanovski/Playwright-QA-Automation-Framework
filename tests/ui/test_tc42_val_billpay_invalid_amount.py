@@ -9,14 +9,8 @@ from pages.account_services import AccountServicesMenu
 from pages.bill_pay import BillPayPage
 from pages.login import LoginPage
 from pages.routes import page_url
+from utils.console import CYAN, DIM, RESET, print_pass, print_title
 
-
-# Terminal colors. RESET returns the text to its normal appearance.
-BLUE = "\033[1;34m"
-CYAN = "\033[36m"
-DIM = "\033[2m"
-GREEN = "\033[1;32m"
-RESET = "\033[0m"
 
 # ParaBank has no message for zero or negative amounts, so those cases accept
 # any wording that names the amount and rejects it.
@@ -55,9 +49,7 @@ def test_tc42_val_billpay_invalid_amount(
     menu = AccountServicesMenu(page)
     bill_pay = BillPayPage(page)
 
-    print(f"\n{BLUE}=================================================={RESET}")
-    print(f"{BLUE}       ◆ TC-42: BILL PAY INVALID PAYMENT AMOUNTS{RESET}")
-    print(f"{BLUE}=================================================={RESET}")
+    print_title("TC-42: BILL PAY INVALID PAYMENT AMOUNTS")
     print(f"{DIM}    ↳ Automated variation: {variation}; amount: {amount!r}{RESET}")
 
     print(f"\n{CYAN}› [1] Log in with valid customer credentials{RESET}")
@@ -144,6 +136,4 @@ def test_tc42_val_billpay_invalid_amount(
     # Check correction without sending a valid payment as part of this negative test.
     expect(bill_pay.send_payment).to_be_enabled()
 
-    print(f"\n{GREEN}--------------------------------------------------{RESET}")
-    print(f"{GREEN}✓ PASS: {variation} amount rejected; balance and history unchanged.{RESET}")
-    print(f"{GREEN}--------------------------------------------------{RESET}")
+    print_pass(f"{variation} amount rejected; balance and history unchanged.")

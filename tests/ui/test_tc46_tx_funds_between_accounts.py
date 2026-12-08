@@ -10,14 +10,7 @@ from pages.account_services import AccountServicesMenu
 from pages.accounts_overview import AccountsOverviewPage
 from pages.login import LoginPage
 from pages.transfer_funds import TransferFundsPage
-
-
-# Terminal colors. RESET returns the text to its normal appearance.
-BLUE = "\033[1;34m"
-CYAN = "\033[36m"
-DIM = "\033[2m"
-GREEN = "\033[1;32m"
-RESET = "\033[0m"
+from utils.console import CYAN, DIM, RESET, print_pass, print_title
 
 
 @pytest.mark.usefixtures("second_account")
@@ -36,9 +29,7 @@ def test_tc46_tx_funds_between_accounts(page: Page, credentials: Credentials) ->
     transfer_amount = Decimal("25.00")
     amount_text = f"{transfer_amount:.2f}"
 
-    print(f"\n{BLUE}=================================================={RESET}")
-    print(f"{BLUE}        ◆ TC-46: TRANSFER FUNDS BETWEEN ACCOUNTS{RESET}")
-    print(f"{BLUE}=================================================={RESET}")
+    print_title("TC-46: TRANSFER FUNDS BETWEEN ACCOUNTS")
 
     print(f"\n{CYAN}› Setup: Log in as the new customer{RESET}")
     print(f"{DIM}    ↳ Expected: Account services and Log Out are visible.{RESET}")
@@ -158,6 +149,4 @@ def test_tc46_tx_funds_between_accounts(page: Page, credentials: Credentials) ->
     expect(details.debit_for(new_transaction_href)).to_have_text(f"${amount_text}")
     expect(details.credit_for(new_transaction_href)).to_be_empty()
 
-    print(f"\n{GREEN}--------------------------------------------------{RESET}")
-    print(f"{GREEN}✓ PASS: Transfer confirmation, balances, and new source debit verified.{RESET}")
-    print(f"{GREEN}--------------------------------------------------{RESET}")
+    print_pass("Transfer confirmation, balances, and new source debit verified.")

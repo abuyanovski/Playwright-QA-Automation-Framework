@@ -4,9 +4,8 @@ from collections.abc import Callable
 
 from playwright.sync_api import APIResponse
 
+from utils.console import DIM, RESET
 
-DIM = "\033[2m"
-RESET = "\033[0m"
 
 TOO_MANY_REQUESTS = 429
 # Enough to get through a short limit without hiding a run that stays blocked.
