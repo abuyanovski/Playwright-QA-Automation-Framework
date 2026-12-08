@@ -52,7 +52,7 @@ Markers are registered in `pytest.ini` but are not applied to the active tests. 
 
 ## Reporting
 
-On November 27, Chromium verified six migrated cases on the public demo. Three rejection cases ran against a local fixture with simulated responses. See the [verification results](../README.md#verification-results) for the case breakdown and the earlier live baseline.
+On December 8, 2026, CI on `main` ran all ten cases on the public demo: six passed and four failed on ParaBank behavior the tests are written to reject. See the [verification results](../README.md#verification-results) for each failure and the earlier November runs.
 
 pytest provides console results and optional JUnit XML. Playwright can retain failure traces and screenshots when requested. CI currently provides console logs; automated artifact uploads and Testiny integration remain planned.
 
