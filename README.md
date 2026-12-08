@@ -8,7 +8,7 @@
 
 A QA automation portfolio built with Python, Playwright, and pytest against the public ParaBank demo. Coverage includes registration, login, invalid bill-payment amounts, savings-account creation, and transfers.
 
-Six UI test functions produce ten pytest cases, and all six use page objects. In the [December 8, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884), six cases passed and four failed. The four failures are ParaBank behavior that the tests are written to reject: an invalid login opened a signed-in session, zero and negative bill payments were confirmed, and a `25abc` amount produced a generic server error. These are now recorded as [known defects](docs/known-defects.md) and marked as expected failures (`xfail`), so CI fails only on new problems. [Verification results](#verification-results)
+Six UI test functions produce ten pytest cases, and all six use page objects. The tests found four ParaBank behaviors that they are written to reject: an invalid login opened a signed-in session, zero and negative bill payments were confirmed, and a `25abc` amount produced a generic server error. These are recorded as [known defects](docs/known-defects.md) and marked as expected failures (`xfail`), so CI fails only on new problems. The [latest CI run on `main`](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/48126581537), on December 8, 2026, produced 6 passed, 3 expected failures, and 1 unexpected pass, because ParaBank rejected the invalid login in that run. [Verification results](#verification-results)
 
 ## AI Transparency
 
@@ -35,14 +35,24 @@ TC-42 uses authenticated API reads to compare balances and transaction IDs witho
 
 ## Verification Results
 
-**December 8, 2026 · Known-defect markers.** The four failing cases now have `xfail` markers that name their [defect IDs](docs/known-defects.md). Each marker matches the failure message of one assertion, so any other failure still fails the run. A local headless run on Windows (Python 3.14.10) produced **6 passed, 3 xfailed, 1 xpassed**:
+**December 8, 2026 · Known-defect markers.** The four failing cases now have `xfail` markers that name their [defect IDs](docs/known-defects.md). Each marker matches the failure message of one assertion, so any other failure still fails the run.
 
-- **Expected failures:** the zero, negative, and `25abc` TC-42 cases still failed on their known defects.
-- **TC-40 passed** as an unexpected pass (`XPASS`): ParaBank rejected the incorrect credentials, as it did on November 16. Its marker is not strict, so this does not fail the run.
+| Run | Markers | Result |
+| --- | --- | --- |
+| Local, headless on Windows (Python 3.14.10) | On | 6 passed, 3 xfailed, 1 xpassed |
+| Local, the four marked cases only | Off (`--runxfail`) | 1 passed, 3 failed |
+| [Pull request CI](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/48126163866) | On | 6 passed, 3 xfailed, 1 xpassed |
+| [CI on `main`](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/48126581537) | On | 6 passed, 3 xfailed, 1 xpassed |
+| [Manual CI](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/48126933952) | Off (`--runxfail`) | 5 passed, 4 failed, 1 error |
 
-A second local run with the markers off (`--runxfail`) reported the three TC-42 cases as failures, each with a saved trace and screenshot. This time the zero and negative payments each created a transaction, and the negative payment raised the balance from $515.50 to $540.50.
+- **Expected failures:** the zero, negative, and `25abc` TC-42 cases failed on their known defects in every run with the markers on. With the markers off, the zero and `25abc` cases failed on their defects again.
+- **TC-40 passed in every run:** ParaBank rejected the incorrect credentials, as it did on November 16. In CI, TC-40 had failed in all five earlier full-suite runs that day. Its marker is not strict, so the unexpected pass (`XPASS`) does not fail the run.
+- **Account effects vary:** in the local run with the markers off, the zero and negative payments each created a transaction, and the negative payment raised the balance from $515.50 to $540.50. In the manual CI run, the zero payment created a transaction and left the balance unchanged. In the earlier December 8 CI run, neither payment changed the account.
+- **Rate limit in the manual run:** it started right after the pull request and `main` runs, and the demo answered HTTP 429. The negative case submitted its payment, but ParaBank refused the account read after it, so its result is unknown. The nonnumeric case reported a setup error when registration was refused. Both messages named the limit. The retry waits stretched the test step to 5 minutes 35 seconds.
+- **TC-44 failed once:** in the manual run, ParaBank answered the registration form with an empty form and "First name is required." TC-44 passed in every other full-suite run that day. The cause is not known yet; the run's artifact has its trace.
+- **Evidence:** failed cases kept a trace and screenshot; the manual run's `test-results` artifact has 11 files (5.5 MB). Runs with the markers on had no failed cases, so their artifact holds only the JUnit report.
 
-**December 8, 2026 · Per-test customers and stricter checks.** Each test now registers its own customer. The [CI run for the latest `main`](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884) collected ten cases and produced **6 passed, 4 failed**:
+**December 8, 2026 · Per-test customers and stricter checks.** Each test now registers its own customer. The [last CI run on `main` before the markers](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884) collected ten cases and produced **6 passed, 4 failed**:
 
 - **Passed:** TC-39, TC-44, TC-45, TC-46, and the empty and nonnumeric TC-42 cases.
 - **TC-40 failed:** after incorrect credentials were submitted, no login error appeared and the page showed a signed-in customer. See [Known ParaBank Defects](#known-parabank-defects).
