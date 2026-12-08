@@ -2,7 +2,7 @@
 
 A QA automation portfolio built with Python, Playwright, and pytest against the public ParaBank demo. Coverage includes registration, login, invalid bill-payment amounts, savings-account creation, and transfers.
 
-Six UI test functions produce ten pytest cases. All six now use page objects. On November 27, six cases passed on the public demo and three passed against simulated rejection responses. [Verification results](#verification-results)
+Six UI test functions produce ten pytest cases, and all six use page objects. In the [latest CI run on December 8, 2026](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884), six cases passed and four failed. The four failures are ParaBank behavior that the tests are written to reject: an invalid login opened a signed-in session, zero and negative bill payments were confirmed, and a `25abc` amount produced a generic server error. [Verification results](#verification-results)
 
 ## Current Tests
 
@@ -20,6 +20,15 @@ Each login test currently uses one credential combination; additional login vari
 TC-42 uses authenticated API reads to compare balances and transaction IDs without leaving the payment form. A zero-dollar payment can create a transaction without changing the balance. The `25abc` case targets the page's `parseFloat` check, which reads the value as 25 and sends it to the server. In a [December 8, 2026 CI run](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47956114005), ParaBank did not process the payment, but it showed "An internal error has occurred and has been logged." instead of amount feedback, as its source suggested. TC-46 uses Decimal for money calculations and compares transaction links so an older transfer cannot satisfy its final assertion. These checks support the UI scenarios; standalone API and integration suites remain planned.
 
 ## Verification Results
+
+**December 8, 2026 · Per-test customers and stricter checks.** Each test now registers its own customer. The [CI run for the latest `main`](https://github.com/abuyanovski/Playwright-QA-Automation-Framework/actions/runs/47958615884) collected ten cases and produced **6 passed, 4 failed**:
+
+- **Passed:** TC-39, TC-44, TC-45, TC-46, and the empty and nonnumeric TC-42 cases.
+- **TC-40 failed:** after incorrect credentials were submitted, no login error appeared and the page showed a signed-in customer. See [Known ParaBank Defect](#known-parabank-defect).
+- **TC-42 zero and negative failed:** ParaBank showed a payment confirmation for `0.00` and `-25.00`. In this run the balance stayed at $515.50 and no transaction was recorded. On November 16, the same amounts created transactions, and the negative payment raised the balance.
+- **TC-42 `25abc` failed:** ParaBank did not process the payment, but it showed "An internal error has occurred and has been logged." instead of amount feedback.
+
+The same four cases failed in all five full-suite CI runs that day once the registration fixes and stricter assertions were combined. The assertions stay strict, so CI reports a failing status until ParaBank changes this behavior.
 
 **November 27, 2026 · POM migration.** Discovery collected nine cases. Headless Chromium passed registration, valid login, savings creation, transfer, and the empty and nonnumeric Bill Pay cases on the public demo. Registration and the dependent tests used a separate credential file.
 
