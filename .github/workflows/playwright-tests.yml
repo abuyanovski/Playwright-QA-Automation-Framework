@@ -1,10 +1,21 @@
 name: Playwright Tests
 
 on:
+  # Skip runs when a change only touches documentation. It cannot change test
+  # results, and every run adds load to the public demo's rate limit.
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
   pull_request:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+  # Manual runs ignore the filter, so a full check is always one click away.
   workflow_dispatch:
 
 jobs:

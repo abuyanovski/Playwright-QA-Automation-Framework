@@ -149,7 +149,7 @@ The `ui`, `api`, `integration`, `smoke`, and `regression` markers are registered
 
 ## Continuous Integration
 
-The [Playwright Tests workflow](.github/workflows/playwright-tests.yml) runs on pushes to `main`, pull requests targeting `main`, and manual runs from the GitHub Actions tab.
+The [Playwright Tests workflow](.github/workflows/playwright-tests.yml) runs on pushes to `main`, pull requests targeting `main`, and manual runs from the GitHub Actions tab. Pushes and pull requests that only change Markdown files, `docs/`, or `LICENSE` do not start a run, because they cannot change test results and each run adds load to the public demo. A manual run always runs the full suite.
 
 - Uses Ubuntu and Python 3.12.
 - Installs the pinned Python dependencies, Chromium, and its system dependencies.
