@@ -2,6 +2,8 @@ from playwright.sync_api import Page
 
 
 class OpenAccountPage:
+    """Open New Account form and its confirmation."""
+
     def __init__(self, page: Page):
         self.panel = page.locator("#rightPanel")
         self.heading = self.panel.get_by_role("heading", name="Open New Account", exact=True)

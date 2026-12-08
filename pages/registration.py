@@ -4,6 +4,8 @@ from data.customer import Customer
 
 
 class RegistrationPage:
+    """Customer registration form."""
+
     path = "register.htm"
 
     def __init__(self, page: Page):
@@ -14,6 +16,7 @@ class RegistrationPage:
         self.register = self.panel.get_by_role("button", name="Register", exact=True)
 
     def fill_customer_details(self, customer: Customer) -> None:
+        """Fill the profile fields. TC-44 enters the username and passwords as separate steps."""
         fields = {
             "firstName": customer.first_name,
             "lastName": customer.last_name,
