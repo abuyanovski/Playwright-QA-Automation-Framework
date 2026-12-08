@@ -1,3 +1,4 @@
+import json
 from decimal import Decimal
 
 from playwright.sync_api import APIRequestContext
@@ -8,6 +9,15 @@ JSON = {"Accept": "application/json"}
 SAVINGS = 1
 
 
+def parse_transactions(body: str) -> list[dict]:
+    """Read an account activity response body as a list of transactions.
+
+    For an account with no transactions, ParaBank can answer HTTP 200 with an
+    empty body instead of an empty JSON list.
+    """
+    return json.loads(body) if body.strip() else []
+
+
 def read_account_state(request: APIRequestContext, account_id: str) -> tuple[Decimal, set[int]]:
     """Use the browser session and its base URL without leaving the current page."""
     account_path = f"services_proxy/bank/accounts/{account_id}"
@@ -16,7 +26,7 @@ def read_account_state(request: APIRequestContext, account_id: str) -> tuple[Dec
     transactions = request.get(f"{account_path}/transactions/month/All/type/All", headers=JSON)
     assert transactions.ok, f"Could not read account {account_id} activity: HTTP {transactions.status}."
     balance = Decimal(str(account.json()["balance"]))
-    return balance, {transaction["id"] for transaction in transactions.json()}
+    return balance, {transaction["id"] for transaction in parse_transactions(transactions.text())}
 
 
 def list_account_ids(request: APIRequestContext, customer_id: int) -> list[str]:
